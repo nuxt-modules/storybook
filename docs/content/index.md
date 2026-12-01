@@ -11,23 +11,23 @@ orientation: horizontal
   :::prose-code-group
     ::::prose-pre
     ---
-    code: npx storybook@latest init
-    filename: latest
-    language: bash
-    ---
-    ```bash
-    npx storybook@latest init
-    ```
-    ::::
-
-    ::::prose-pre
-    ---
     code: npx storybook@next init
     filename: v11 (next)
     language: bash
     ---
     ```bash
     npx storybook@next init
+    ```
+    ::::
+
+    ::::prose-pre
+    ---
+    code: npx storybook@latest init
+    filename: v10 (latest)
+    language: bash
+    ---
+    ```bash
+    npx storybook@latest init
     ```
     ::::
   :::
@@ -79,7 +79,7 @@ Features
   :::u-page-feature
   ---
   icon: i-lucide-sparkles
-  to: /storybook/viewer
+  to: /nuxt-module/viewer
   ---
   #title
   Storybook Viewer
@@ -91,7 +91,7 @@ Features
   :::u-page-feature
   ---
   icon: i-lucide-flask-conical
-  to: /11.x/storybook/mocking
+  to: /storybook/mocking
   ---
   #title
   Mocks built for Nuxt

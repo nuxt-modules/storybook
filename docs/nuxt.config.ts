@@ -59,22 +59,29 @@ export default defineNuxtConfig({
     },
     sections: [
       {
-        contentCollection: 'docsV10',
+        contentCollection: 'docsV11',
         contentFilters: [
           { field: 'path', operator: 'LIKE', value: '/getting-started%' },
         ],
         title: 'Getting Started',
       },
       {
-        contentCollection: 'docsV10',
+        contentCollection: 'docsV11',
+        contentFilters: [
+          { field: 'path', operator: 'LIKE', value: '/nuxt-module%' },
+        ],
+        title: 'Nuxt Module',
+      },
+      {
+        contentCollection: 'docsV11',
         contentFilters: [
           { field: 'path', operator: 'LIKE', value: '/storybook%' },
         ],
         title: 'Storybook',
       },
       {
-        contentCollection: 'docsV11',
-        title: 'Next version (v11)',
+        contentCollection: 'docsV10',
+        title: 'Previous version (v10)',
       },
     ],
     title: 'Storybook Nuxt Module - Documentation',
@@ -104,13 +111,19 @@ export default defineNuxtConfig({
     prerender: {
       autoSubfolderIndex: false,
       crawlLinks: true,
-      // The next version is only linked from the version switch menu
-      routes: ['/', '/11.x/getting-started/setup'],
+      // The previous version is only linked from the version switch menu
+      routes: ['/', '/10.x/getting-started/setup'],
     },
   },
 
   routeRules: {
-    '/11.x/getting-started/migration': { redirect: '/11.x/migration/v11' },
+    // The v11 docs were served under `/11.x` before becoming the default
+    '/11.x/**': { redirect: '/**' },
+    // The v10 pages that moved in v11
+    '/getting-started/migration': { redirect: '/migration/v10' },
+    '/getting-started/options': { redirect: '/nuxt-module/options' },
+    '/getting-started/typescript': { redirect: '/storybook/typescript' },
+    '/storybook/viewer': { redirect: '/nuxt-module/viewer' },
   },
 
   site: {

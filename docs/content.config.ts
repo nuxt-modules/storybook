@@ -15,13 +15,13 @@ const docsSchema = z.object({
 
 export default defineContentConfig({
   collections: {
-    // The stable docs, fetched from the `10.x` branch at build time
+    // The previous docs, fetched from the `10.x` branch at build time
     docsV10: defineCollection({
       schema: docsSchema,
       source: {
         exclude: ['docs/content/index.md'],
         include: 'docs/content/**',
-        prefix: '/',
+        prefix: '/10.x',
         repository: {
           branch: '10.x',
           url: 'https://github.com/nuxt-modules/storybook',
@@ -29,13 +29,13 @@ export default defineContentConfig({
       },
       type: 'page',
     }),
-    // The docs of the next version, from this branch
+    // The docs of the current version, from this branch
     docsV11: defineCollection({
       schema: docsSchema,
       source: {
         exclude: ['index.md'],
         include: '**',
-        prefix: '/11.x',
+        prefix: '/',
       },
       type: 'page',
     }),
