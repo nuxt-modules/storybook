@@ -42,10 +42,10 @@ https://github.com/storybook-vue/nuxt/assets/711292/63cc1fb3-ec6b-4df2-ad61-d87e
 
 ## Getting Started
 
-Install `@storybook-vue/nuxt` next to Storybook 11, published under the `next` tag until its release:
+Install `@storybook-vue/nuxt` next to Storybook 11:
 
 ```bash
-npm install -D @storybook-vue/nuxt storybook@next @storybook/addon-docs@next
+npm install -D @storybook-vue/nuxt storybook@latest @storybook/addon-docs@latest
 ```
 
 Then point `.storybook/main.ts` to the framework with [CSF Factories](https://storybook.js.org/docs/api/csf/csf-next):

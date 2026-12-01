@@ -8,10 +8,10 @@ Integrate [Storybook](http://storybook.js.org) into your [Nuxt](https://nuxt.com
 
 ```bash
 npx nuxi@latest module add storybook
-npm install -D storybook@next
+npm install -D storybook@latest
 ```
 
-Storybook 11 is published under the `next` tag until its release. The first command adds `@nuxtjs/storybook` to the `modules` of your `nuxt.config`:
+The first command adds `@nuxtjs/storybook` to the `modules` of your `nuxt.config`:
 
 ```ts
 export default defineNuxtConfig({
