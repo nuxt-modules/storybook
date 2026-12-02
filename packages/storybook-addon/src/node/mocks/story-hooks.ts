@@ -5,6 +5,7 @@ import { resolve } from 'pathe'
 import { createTransformer } from 'unctx/transform'
 import type { SourceMap } from 'magic-string'
 import type { ObjectPropertyKind } from 'oxc-parser'
+import type { Transformer } from 'unctx/transform'
 import { runtimeDir } from '../../dirs'
 
 export const SPIES_RUNTIME = resolve(runtimeDir, 'mocks/story-spies')
@@ -15,11 +16,7 @@ export const IN_STORY_CONTEXT = '__nuxtStorybookInStoryContext'
 // The local name `unctx/transform` gives its helper
 const EXECUTE_ASYNC = '__executeAsync'
 
-const awaits = createTransformer({
-  asyncFunctions: [IN_STORY_CONTEXT],
-  helperModule: SPIES_RUNTIME,
-  helperName: 'executeStoryAsync',
-})
+let awaits: Promise<Transformer> | undefined
 
 /** The annotations of a story or a meta running story code. */
 export const DEFAULT_STORY_HOOKS = [
@@ -113,12 +110,18 @@ function hookName(
   return name !== undefined && hooks.includes(name) ? name : undefined
 }
 
-export function keepStoryContext(
+export async function keepStoryContext(
   code: string,
   file: string,
-): { code: string; map: string } | undefined {
-  const result = awaits.shouldTransform(code)
-    ? awaits.transform(code)
+): Promise<{ code: string; map: string } | undefined> {
+  awaits ??= createTransformer({
+    asyncFunctions: [IN_STORY_CONTEXT],
+    helperModule: SPIES_RUNTIME,
+    helperName: 'executeStoryAsync',
+  })
+  const transformer = await awaits
+  const result = transformer.shouldTransform(code)
+    ? transformer.transform(code)
     : undefined
   return (
     result && {
