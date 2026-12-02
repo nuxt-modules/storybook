@@ -25,6 +25,7 @@
   ],
   // Always squash PRs: https://docs.renovatebot.com/configuration-options/#automergestrategy
   automergeStrategy: 'squash',
+  minimumReleaseAge: '3 days',
   // Don't ignore 'examples' directories
   ignorePaths: ['**/node_modules/**'],
   packageRules: [
