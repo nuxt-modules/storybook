@@ -253,8 +253,8 @@ catalogs:
       specifier: 2.0.8
       version: 2.0.8
     minimark:
-      specifier: 0.2.0
-      version: 0.2.0
+      specifier: 1.0.0
+      version: 1.0.0
     nuxt:
       specifier: npm:nuxt-nightly@5.0.0-2611132210-2c5d147
       version: 5.0.0-2611132210-2c5d147
@@ -422,7 +422,7 @@ importers:
         version: 11.5.4
       minimark:
         specifier: catalog:docs
-        version: 0.2.0
+        version: 1.0.0
       nuxt:
         specifier: catalog:docs
         version: nuxt-nightly@5.0.0-2611132210-2c5d147(d8fde0d99fbdca31e24feaf6b0940dd4)
@@ -8381,6 +8381,9 @@ packages:
 
   minimark@0.2.0:
     resolution: {integrity: sha512-AmtWU9pO0C2/3AM2pikaVhJ//8E5rOpJ7+ioFQfjIq+wCsBeuZoxPd97hBFZ9qrI7DMHZudwGH3r8A7BMnsIew==}
+
+  minimark@1.0.0:
+    resolution: {integrity: sha512-4maJvB7opKTzIWeh0jIpWf6FbN/nU3UjsjDnlLuYixnLp4laKoQrCYfmKA71Qm+EV3SUsKvawO+1EBiu11+kBg==}
 
   minimatch@10.2.6:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
@@ -21291,6 +21294,11 @@ snapshots:
   mimic-response@3.1.0: {}
 
   minimark@0.2.0: {}
+
+  minimark@1.0.0:
+    dependencies:
+      entities: 7.0.1
+      js-yaml: 4.3.2
 
   minimatch@10.2.6:
     dependencies:
