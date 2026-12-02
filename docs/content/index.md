@@ -11,23 +11,23 @@ orientation: horizontal
   :::prose-code-group
     ::::prose-pre
     ---
-    code: npx storybook@next init
-    filename: v11 (next)
+    code: npx storybook@latest init
+    filename: v11
     language: bash
     ---
     ```bash
-    npx storybook@next init
+    npx storybook@latest init
     ```
     ::::
 
     ::::prose-pre
     ---
-    code: npx storybook@latest init
-    filename: v10 (latest)
+    code: npx storybook@10 init
+    filename: v10
     language: bash
     ---
     ```bash
-    npx storybook@latest init
+    npx storybook@10 init
     ```
     ::::
   :::
