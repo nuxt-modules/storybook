@@ -71,12 +71,13 @@ describe(wrapStoryHooks, () => {
 })
 
 describe(keepStoryContext, () => {
-  it('restores the story context after the awaits of the wrapped hooks', () => {
+  it('restores the story context after the awaits of the wrapped hooks', async () => {
     const hooks = wrapStoryHooks(
       `export const A = { async beforeEach() { await load(); useGreeting.mockReturnValue('a') } }`,
       FILE,
     )
-    const code = keepStoryContext(hooks?.code ?? '', FILE)?.code
+    const result = await keepStoryContext(hooks?.code ?? '', FILE)
+    const code = result?.code
 
     expect(code).toContain(
       `;(([__temp,__restore]=__executeAsync(()=>load())),await __temp,__restore());; useGreeting.mockReturnValue('a')`,
@@ -86,20 +87,21 @@ describe(keepStoryContext, () => {
     )
   })
 
-  it('leaves alone the awaits of the other functions', () => {
+  it('leaves alone the awaits of the other functions', async () => {
     expect(
-      keepStoryContext(`async function setUp() { await load() }`, FILE),
+      await keepStoryContext(`async function setUp() { await load() }`, FILE),
     ).toBeUndefined()
   })
 })
 
 describe(allowNestedAwaits, () => {
-  it('makes async the function of an awaited expression with an await of its own', () => {
+  it('makes async the function of an awaited expression with an await of its own', async () => {
     const hooks = wrapStoryHooks(
       `export const A = { async play() { await expect(await find()).toBe(1); await load() } }`,
       FILE,
     )
-    const awaits = keepStoryContext(hooks?.code ?? '', FILE)?.code ?? ''
+    const result = await keepStoryContext(hooks?.code ?? '', FILE)
+    const awaits = result?.code ?? ''
     const code = allowNestedAwaits(awaits, FILE)?.code
 
     expect(code).toContain('__executeAsync(async ()=>expect(')
