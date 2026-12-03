@@ -74,7 +74,7 @@ jobs:
         run: pnpm install
 
       - name: Publish packages
-        run: pnpm publish --recursive --access public --no-git-checks --provenance --tag latest
+        run: pnpm publish --recursive --access public --no-git-checks --provenance --tag latest-10
 
       - name: Create GitHub Release
         run: pnpm release-notes
