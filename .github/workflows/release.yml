@@ -76,20 +76,32 @@ jobs:
       - name: Resolve dist-tag
         id: dist-tag
         run: |
-          HIGHEST_STABLE=$(git tag --list 'v*' | grep -vF -e '-' | sort -V | tail -n 1)
-          echo "highest-stable=$HIGHEST_STABLE" >> "$GITHUB_OUTPUT"
+          STABLE_TAGS=$(git tag --list 'v*' | grep -vF -e '-' | sort -V)
+          HIGHEST_STABLE=$(tail -n 1 <<< "$STABLE_TAGS")
+          VERSION="${GITHUB_REF_NAME#v}"
+          LINE="${VERSION%.*}"
+          HIGHEST_IN_LINE=$( (grep "^v${LINE//./\\.}\\." <<< "$STABLE_TAGS" || true) | tail -n 1)
 
-          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta|rc) ]]; then
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             DIST_TAG=next
           elif [[ "$GITHUB_REF_NAME" == "$HIGHEST_STABLE" ]]; then
             DIST_TAG=latest
-          else
+          elif [[ "$GITHUB_REF_NAME" == "$HIGHEST_IN_LINE" ]]; then
             # Backport to an older major/minor: keep `latest` on the newest stable release
-            VERSION="${GITHUB_REF_NAME#v}"
-            DIST_TAG="latest-${VERSION%.*}"
+            DIST_TAG="latest-$LINE"
+          else
+            # Older than an already released patch of the same line: don't move `latest-<line>` backwards
+            DIST_TAG=backport
           fi
-          echo "Publishing $GITHUB_REF_NAME with dist-tag '$DIST_TAG' (highest stable: $HIGHEST_STABLE)"
+
+          # Captured before this run creates a GitHub Release, which GitHub would mark as latest
+          PREVIOUS_LATEST_RELEASE=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+
+          echo "Publishing $GITHUB_REF_NAME with dist-tag '$DIST_TAG' (highest stable: $HIGHEST_STABLE, latest GitHub Release: ${PREVIOUS_LATEST_RELEASE:-none})"
           echo "value=$DIST_TAG" >> "$GITHUB_OUTPUT"
+          echo "previous-latest-release=$PREVIOUS_LATEST_RELEASE" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish packages
         run: pnpm publish --recursive --access public --no-git-checks --provenance --tag "$DIST_TAG"
@@ -101,10 +113,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # GitHub marks every newly created release as latest
       - name: Restore latest GitHub Release
-        if: ${{ steps.dist-tag.outputs.value != 'latest' && steps.dist-tag.outputs.value != 'next' }}
-        run: gh release edit "$HIGHEST_STABLE" --latest
+        if: ${{ steps.dist-tag.outputs.value != 'latest' && steps.dist-tag.outputs.value != 'next' && steps.dist-tag.outputs.previous-latest-release != '' }}
+        run: gh release edit "$PREVIOUS_LATEST_RELEASE" --latest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HIGHEST_STABLE: ${{ steps.dist-tag.outputs.highest-stable }}
+          PREVIOUS_LATEST_RELEASE: ${{ steps.dist-tag.outputs.previous-latest-release }}
