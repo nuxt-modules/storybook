@@ -1,6 +1,6 @@
 import { resolve } from 'pathe'
 import type { Nuxt } from '@nuxt/schema'
-import type { UserConfig as ViteConfig } from 'vite'
+import type { PluginOption, UserConfig as ViteConfig } from 'vite'
 import { mergeViteConfig } from '../packages/storybook-addon/src/node/vite-config'
 
 function mockNuxt(): Nuxt {
@@ -19,6 +19,16 @@ function appConfig(): ViteConfig {
     optimizeDeps: { exclude: ['vue'], include: ['vue', 'pinia'] },
     plugins: [{ name: 'vite:vue' }],
   }
+}
+
+function pluginNames(plugins: PluginOption[] = []): unknown[] {
+  return plugins.map((plugin) =>
+    Array.isArray(plugin)
+      ? pluginNames(plugin)
+      : plugin && 'name' in plugin
+        ? plugin.name
+        : plugin,
+  )
 }
 
 describe(mergeViteConfig, () => {
@@ -61,6 +71,68 @@ describe(mergeViteConfig, () => {
         "noDiscovery": true,
       }
     `)
+  })
+
+  it('drops the nitro and host-only plugins, nested ones included', async () => {
+    const nuxtConfig: ViteConfig = {
+      plugins: [
+        { name: 'nuxt:dev-server' },
+        { name: 'nuxt:nitro:config' },
+        [
+          { name: 'nitro:env' },
+          { name: 'nitro:main' },
+          [{ name: 'nitro:init' }],
+        ],
+        { name: 'vite:vue' },
+      ],
+    }
+    const merged = await mergeViteConfig({}, nuxtConfig, mockNuxt())
+
+    expect(pluginNames(merged.plugins)).toMatchInlineSnapshot(`
+      [
+        "nuxt:nitro:config",
+        [
+          [],
+        ],
+        "vite:vue",
+        "replace",
+        "nuxt-storybook-preview-options",
+      ]
+    `)
+  })
+
+  it.each([
+    {
+      dev: false,
+      expected: { manifest: 'manifest.json', rolldownOptions: {} },
+      name: 'build drops the input and outDir nuxt pins per environment',
+    },
+    {
+      dev: true,
+      expected: {
+        manifest: 'manifest.json',
+        outDir: '.nuxt/dist/client',
+        rolldownOptions: { input: { entry: 'entry.js' } },
+      },
+      name: 'dev keeps them',
+    },
+  ])('$name', async ({ dev, expected }) => {
+    const nuxtConfig: ViteConfig = {
+      environments: {
+        client: {
+          build: {
+            manifest: 'manifest.json',
+            outDir: '.nuxt/dist/client',
+            rolldownOptions: { input: { entry: 'entry.js' } },
+          },
+        },
+      },
+    }
+    const nuxt = mockNuxt()
+    nuxt.options.dev = dev
+    const merged = await mergeViteConfig({}, nuxtConfig, nuxt)
+
+    expect(merged.environments?.client?.build).toEqual(expected)
   })
 
   it('replaces the nuxt vue plugin instead of appending a second one', async () => {
