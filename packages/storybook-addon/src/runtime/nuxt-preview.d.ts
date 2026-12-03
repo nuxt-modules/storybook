@@ -13,6 +13,8 @@ declare module '#build/plugins' {
 
 declare module '#build/css' {}
 
+declare module '#build/fetch' {}
+
 declare module 'virtual:nuxt-storybook/mocked-imports' {
   import type { Mock } from 'storybook/test'
 

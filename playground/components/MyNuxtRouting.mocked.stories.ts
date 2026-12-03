@@ -11,7 +11,11 @@ import MyNuxtRouting from './MyNuxtRouting.vue'
 mockNuxtImport(
   useRoute,
   () => () =>
-    ({ fullPath: '/mocked?from=story' }) as RouteLocationNormalizedLoaded,
+    // @ts-ignore
+    ({
+      fullPath: '/mocked?from=story',
+      matched: [],
+    }) as RouteLocationNormalizedLoaded,
 )
 
 const meta = preview.meta({
