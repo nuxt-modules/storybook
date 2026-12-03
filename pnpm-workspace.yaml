@@ -53,6 +53,8 @@ catalogs:
     vue-router: 5.5.0
     vue-tsc: 3.3.14
     zod: 4.6.7
+  nuxt5:
+    nuxt: npm:nuxt-nightly@5.0.0-2611301344-d5833b1
 
 overrides:
   '@nuxtjs/storybook': workspace:*

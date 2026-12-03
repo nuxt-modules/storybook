@@ -10,11 +10,13 @@ on:
 
 jobs:
   ci:
+    name: ci (${{ matrix.os }}, nuxt ${{ matrix.nuxt }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        nuxt: [4, 5]
     permissions:
       contents: read
     env:
@@ -34,8 +36,16 @@ jobs:
           cache: pnpm
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Use Nuxt ${{ matrix.nuxt }}
+        if: ${{ matrix.nuxt != 4 }}
+        run: node .github/scripts/use-nuxt.mjs ${{ matrix.nuxt }}
+
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install ${{ matrix.nuxt != 4 && '--no-frozen-lockfile' || '' }}
+
+      - name: Check Nuxt version
+        shell: bash
+        run: node -e "const v = require('./playground/node_modules/nuxt/package.json').version; if (!v.startsWith('${{ matrix.nuxt }}.')) throw new Error('Expected Nuxt ${{ matrix.nuxt }}, got ' + v)"
 
       - name: Prepare types
         run: pnpm dev:prepare
@@ -59,6 +69,6 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ runner.os }}
+          name: playwright-report-${{ runner.os }}-nuxt${{ matrix.nuxt }}
           path: playwright-report/
           retention-days: 30

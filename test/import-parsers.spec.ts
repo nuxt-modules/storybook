@@ -27,7 +27,8 @@ function readable(specifier: string): string {
   if (!isAbsolute(specifier)) {
     return specifier
   }
-  const [, nuxtFile] = specifier.split('/node_modules/nuxt/')
+  // `nuxt-nightly` is how CI installs unreleased Nuxt majors
+  const [, nuxtFile] = specifier.split(/\/node_modules\/nuxt(?:-nightly)?\//)
   return nuxtFile ? `nuxt/${nuxtFile}` : relative(playgroundDir, specifier)
 }
 
