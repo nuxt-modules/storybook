@@ -54,9 +54,13 @@ catalogs:
     vue-tsc: 3.3.14
     zod: 4.6.7
   nuxt5:
-    nuxt: npm:nuxt-nightly@5.0.0-2611301344-d5833b1
+    nuxt: npm:nuxt-nightly@5.0.0-2611292337-e34e7e4
 
 overrides:
+  'nuxt': npm:nuxt-nightly@5.0.0-2611292337-e34e7e4
+  '@nuxt/kit': npm:@nuxt/kit-nightly@5.0.0-2611292337-e34e7e4
+  '@nuxt/schema': npm:@nuxt/schema-nightly@5.0.0-2611292337-e34e7e4
+  '@nuxt/vite-builder': npm:@nuxt/vite-builder-nightly@5.0.0-2611292337-e34e7e4
   '@nuxtjs/storybook': workspace:*
   '@storybook-vue/nuxt': workspace:*
 
