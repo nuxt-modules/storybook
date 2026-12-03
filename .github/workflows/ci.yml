@@ -10,7 +10,7 @@ on:
 
 jobs:
   ci:
-    name: ci (${{ matrix.os }}, nuxt ${{ matrix.nuxt }})
+    name: ci (${{ matrix.os }}${{ matrix.nuxt != 4 && format(', nuxt {0}', matrix.nuxt) || '' }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

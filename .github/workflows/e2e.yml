@@ -13,7 +13,7 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.os }}-nuxt${{ matrix.nuxt }}
       cancel-in-progress: true
-    name: 'Starter (${{ matrix.os }}, nuxt ${{ matrix.nuxt }})'
+    name: "Starter (${{ matrix.os }}${{ matrix.nuxt != 4 && format(', nuxt {0}', matrix.nuxt) || '' }})"
     runs-on: ${{ matrix.os }}
 
     strategy:
