@@ -73,16 +73,38 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Publish packages
+      - name: Resolve dist-tag
+        id: dist-tag
         run: |
-          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta) ]]; then
+          HIGHEST_STABLE=$(git tag --list 'v*' | grep -vF -e '-' | sort -V | tail -n 1)
+          echo "highest-stable=$HIGHEST_STABLE" >> "$GITHUB_OUTPUT"
+
+          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta|rc) ]]; then
             DIST_TAG=next
-          else
+          elif [[ "$GITHUB_REF_NAME" == "$HIGHEST_STABLE" ]]; then
             DIST_TAG=latest
+          else
+            # Backport to an older major/minor: keep `latest` on the newest stable release
+            VERSION="${GITHUB_REF_NAME#v}"
+            DIST_TAG="latest-${VERSION%.*}"
           fi
-          pnpm publish --recursive --access public --no-git-checks --provenance --tag "$DIST_TAG"
+          echo "Publishing $GITHUB_REF_NAME with dist-tag '$DIST_TAG' (highest stable: $HIGHEST_STABLE)"
+          echo "value=$DIST_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish packages
+        run: pnpm publish --recursive --access public --no-git-checks --provenance --tag "$DIST_TAG"
+        env:
+          DIST_TAG: ${{ steps.dist-tag.outputs.value }}
 
       - name: Create GitHub Release
         run: pnpm release-notes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # GitHub marks every newly created release as latest
+      - name: Restore latest GitHub Release
+        if: ${{ steps.dist-tag.outputs.value != 'latest' && steps.dist-tag.outputs.value != 'next' }}
+        run: gh release edit "$HIGHEST_STABLE" --latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HIGHEST_STABLE: ${{ steps.dist-tag.outputs.highest-stable }}
