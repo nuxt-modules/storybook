@@ -22,12 +22,12 @@ orientation: horizontal
 
     ::::prose-pre
     ---
-    code: npx storybook@11 init
+    code: npx storybook@10 init
     filename: v10
     language: bash
     ---
     ```bash
-    npx storybook@11 init
+    npx storybook@10 init
     ```
     ::::
   :::
@@ -79,7 +79,7 @@ Features
   :::u-page-feature
   ---
   icon: i-lucide-sparkles
-  to: /storybook/viewer
+  to: /nuxt-module/viewer
   ---
   #title
   Storybook Viewer
@@ -91,7 +91,7 @@ Features
   :::u-page-feature
   ---
   icon: i-lucide-flask-conical
-  to: /11.x/storybook/mocking
+  to: /storybook/mocking
   ---
   #title
   Mocks built for Nuxt

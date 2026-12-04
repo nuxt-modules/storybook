@@ -12,32 +12,32 @@ export interface DocsVersion {
   value: string
 }
 
-/** The stable version is served at the root, the next one under its own prefix. */
+/** The current version is served at the root, the previous one under its own prefix. */
 export const DOCS_VERSIONS: DocsVersion[] = [
+  {
+    collection: 'docsV11',
+    edit: 'https://github.com/nuxt-modules/storybook/edit/main/docs/content',
+    label: 'v11',
+    prefix: '/',
+    value: 'v11',
+  },
   {
     collection: 'docsV10',
     edit: 'https://github.com/nuxt-modules/storybook/edit/10.x/docs/content',
     label: 'v10',
-    prefix: '/',
+    prefix: '/10.x',
     value: 'v10',
-  },
-  {
-    collection: 'docsV11',
-    edit: 'https://github.com/nuxt-modules/storybook/edit/main/docs/content',
-    label: 'v11 (next)',
-    prefix: '/11.x',
-    value: 'v11',
   },
 ]
 
-export const STABLE_DOCS_VERSION = DOCS_VERSIONS[0]!
+export const CURRENT_DOCS_VERSION = DOCS_VERSIONS[0]!
 
 export function docsVersionOf(path: string): DocsVersion {
   return (
     DOCS_VERSIONS.find(
       ({ prefix }) =>
         prefix !== '/' && (path === prefix || path.startsWith(`${prefix}/`)),
-    ) ?? STABLE_DOCS_VERSION
+    ) ?? CURRENT_DOCS_VERSION
   )
 }
 
@@ -47,7 +47,7 @@ export function docsEditUrl(
   stem: string,
   extension: string,
 ): string {
-  // Prefixed collections keep the prefix in the stem: `11.x/1.getting-started/1.setup`
+  // Prefixed collections keep the prefix in the stem: `10.x/1.getting-started/1.setup`
   const prefix = `${withoutLeadingSlash(version.prefix)}/`
   const file =
     prefix !== '/' && stem.startsWith(prefix) ? stem.slice(prefix.length) : stem
