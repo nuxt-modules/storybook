@@ -3,7 +3,12 @@ import { resolvePath } from 'mlly'
 import { dirname, normalize } from 'pathe'
 import { mergeConfig, searchForWorkspaceRoot } from 'vite'
 import type { Nuxt } from '@nuxt/schema'
-import type { Plugin, PluginOption, UserConfig as ViteConfig } from 'vite'
+import type {
+  EnvironmentOptions,
+  Plugin,
+  PluginOption,
+  UserConfig as ViteConfig,
+} from 'vite'
 import { browserIndex, servableDirs } from '../dirs'
 import { previewOptionsPlugin } from './plugins/preview-options'
 
@@ -13,13 +18,22 @@ const NITRO_PACKAGES = ['@nuxt/nitro-server', 'nitropack']
 
 const HOST_ONLY_PLUGINS = new Set(['nuxt:dev-server', 'nuxt:vite-node-server'])
 
+// Nuxt 5 adds Nitro's Vite plugins: they mock the Vue compiler and retarget the client build
+const NITRO_PLUGIN_PREFIX = 'nitro:'
+
 export async function mergeViteConfig(
   storybookConfig: ViteConfig,
   nuxtConfig: ViteConfig,
   nuxt: Nuxt,
 ): Promise<ViteConfig> {
   const extendedConfig: ViteConfig = mergeConfig(
-    { ...nuxtConfig, plugins: nuxtConfig.plugins?.filter(isPreviewPlugin) },
+    {
+      ...nuxtConfig,
+      environments: nuxt.options.dev
+        ? nuxtConfig.environments
+        : withoutBuildTargets(nuxtConfig.environments),
+      plugins: nuxtConfig.plugins && previewPlugins(nuxtConfig.plugins),
+    },
     storybookConfig,
   )
 
@@ -115,8 +129,56 @@ async function resolveThroughNitro(urls: string[]) {
     : undefined
 }
 
+// Nuxt 5 pins each environment's input and outDir, which would replace Storybook's iframe.html
+function withoutBuildTargets(
+  environments: ViteConfig['environments'],
+): ViteConfig['environments'] {
+  if (!environments) {
+    return environments
+  }
+  return Object.fromEntries(
+    Object.entries(environments).map(([name, environment]) => [
+      name,
+      { ...environment, build: withoutBuildTarget(environment.build) },
+    ]),
+  )
+}
+
+function withoutBuildTarget(
+  build: EnvironmentOptions['build'],
+): EnvironmentOptions['build'] {
+  if (!build) {
+    return build
+  }
+  const { outDir: _outDir, rolldownOptions, rollupOptions, ...options } = build
+  return {
+    ...options,
+    ...(rolldownOptions && { rolldownOptions: withoutInput(rolldownOptions) }),
+    ...(rollupOptions && { rollupOptions: withoutInput(rollupOptions) }),
+  }
+}
+
+function withoutInput<T extends { input?: unknown }>({
+  input: _input,
+  ...options
+}: T): Omit<T, 'input'> {
+  return options
+}
+
+function previewPlugins(plugins: PluginOption[]): PluginOption[] {
+  return plugins
+    .filter(isPreviewPlugin)
+    .map((plugin) => (Array.isArray(plugin) ? previewPlugins(plugin) : plugin))
+}
+
 function isPreviewPlugin(plugin: PluginOption): boolean {
-  return !(plugin && 'name' in plugin && HOST_ONLY_PLUGINS.has(plugin.name))
+  if (!plugin || !('name' in plugin)) {
+    return true
+  }
+  return (
+    !HOST_ONLY_PLUGINS.has(plugin.name) &&
+    !plugin.name.startsWith(NITRO_PLUGIN_PREFIX)
+  )
 }
 
 function tryResolve(id: string, urls: string[]) {

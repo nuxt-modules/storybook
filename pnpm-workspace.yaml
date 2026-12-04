@@ -37,7 +37,7 @@ catalogs:
     '@vueuse/core': 15.0.0
     better-sqlite3: 13.2.0
     h3: 2.0.8
-    minimark: 0.2.0
+    minimark: 1.0.0
     nuxt: npm:nuxt-nightly@5.0.0-2611132210-2c5d147
     nuxt-content-twoslash: 0.4.0
     nuxt-llms: 0.3.2
@@ -53,6 +53,8 @@ catalogs:
     vue-router: 5.5.0
     vue-tsc: 3.3.14
     zod: 4.6.7
+  nuxt5:
+    nuxt: npm:nuxt-nightly@5.0.0-2611292337-e34e7e4
 
 overrides:
   '@nuxtjs/storybook': workspace:*
@@ -74,6 +76,8 @@ peerDependencyRules:
     - vue
     - webpack
 
+minimumReleaseAge: 4320
+
 minimumReleaseAgeExclude:
   - '@storybook/addon-docs@11.0.0'
   - '@storybook/addon-links@11.0.0'
@@ -84,3 +88,24 @@ minimumReleaseAgeExclude:
   - '@storybook/vue3@11.0.0'
   - storybook@11.0.0
   - '@storybook/vite-plugin@0.2.0'
+  - oxc-parser@0.161.0
+  - '@oxc-project/types@0.161.0'
+  - '@oxc-parser/binding-android-arm-eabi@0.161.0'
+  - '@oxc-parser/binding-android-arm64@0.161.0'
+  - '@oxc-parser/binding-darwin-arm64@0.161.0'
+  - '@oxc-parser/binding-darwin-x64@0.161.0'
+  - '@oxc-parser/binding-freebsd-x64@0.161.0'
+  - '@oxc-parser/binding-linux-arm-gnueabihf@0.161.0'
+  - '@oxc-parser/binding-linux-arm-musleabihf@0.161.0'
+  - '@oxc-parser/binding-linux-arm64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-arm64-musl@0.161.0'
+  - '@oxc-parser/binding-linux-ppc64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-riscv64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-riscv64-musl@0.161.0'
+  - '@oxc-parser/binding-linux-s390x-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-x64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-x64-musl@0.161.0'
+  - '@oxc-parser/binding-openharmony-arm64@0.161.0'
+  - '@oxc-parser/binding-win32-arm64-msvc@0.161.0'
+  - '@oxc-parser/binding-win32-ia32-msvc@0.161.0'
+  - '@oxc-parser/binding-win32-x64-msvc@0.161.0'

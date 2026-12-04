@@ -11,15 +11,16 @@ on:
 jobs:
   e2e-tests:
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.os }}
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.os }}-nuxt${{ matrix.nuxt }}
       cancel-in-progress: true
-    name: 'Starter'
+    name: "Starter (${{ matrix.os }}${{ matrix.nuxt != 4 && format(', nuxt {0}', matrix.nuxt) || '' }})"
     runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        nuxt: [4, 5]
 
     env:
       pnpm_config_strict_dep_builds: 'false'
@@ -98,6 +99,11 @@ jobs:
           # Configure scoped registries globally so pnpm can find our packages
           pnpm config set @nuxtjs:registry $VERDACCIO_REGISTRY
           pnpm config set @storybook-vue:registry $VERDACCIO_REGISTRY
+          if [ "${{ matrix.nuxt }}" != "4" ]; then
+            # Pin Nuxt and its @nuxt/* packages to the `nuxt${{ matrix.nuxt }}` catalog version
+            node "$GITHUB_WORKSPACE/.github/scripts/use-nuxt.mjs" ${{ matrix.nuxt }} pnpm-workspace.yaml
+            cat pnpm-workspace.yaml
+          fi
           # Install storybook packages (storybook init doesn't work with Verdaccio).
           # Pin the exact e2e version so that falling back to npmjs fails loudly
           # instead of silently resolving a stale published release.
@@ -123,6 +129,7 @@ jobs:
           pnpm pkg set scripts.storybook="storybook dev -p 6006"
           pnpm pkg set scripts.build-storybook="storybook build"
           pnpm install --ignore-scripts
+          node -e "const v = require('./node_modules/nuxt/package.json').version; if (!v.startsWith('${{ matrix.nuxt }}.')) throw new Error('Expected Nuxt ${{ matrix.nuxt }}, got ' + v)"
           pnpm list --depth 0
           pnpm run postinstall
 

@@ -7,6 +7,7 @@ import type {
 import type { Import, Unimport } from 'unimport'
 import type { UserConfig as ViteConfig } from 'vite'
 import { runtimeDir } from '../dirs'
+import { replaceFetchTemplates } from './templates/fetch'
 
 interface LoadedNuxt {
   components: Component[]
@@ -75,6 +76,10 @@ export async function loadNuxtViteConfig(
   let components: Component[] = []
   nuxt.hook('components:extend', (registered) => {
     components = registered
+  })
+
+  nuxt.hook('app:templates', (app) => {
+    replaceFetchTemplates(app.templates)
   })
 
   nuxt.hook('pages:routerOptions', ({ files }) => {

@@ -3,6 +3,7 @@ import { experimental_vitePlugin } from '@storybook/vite-plugin'
 import defu from 'defu'
 import { relative, resolve } from 'pathe'
 import { joinURL, withTrailingSlash } from 'ufo'
+import type { PluginOption } from 'vite'
 import type { LogLevel } from './logger'
 import { colors, logger } from './logger'
 
@@ -70,7 +71,9 @@ export default defineNuxtModule<ModuleOptions>({
     nuxt.hook('vite:extendConfig', (config, { isClient }) => {
       if (isClient) {
         config.plugins!.push(
-          experimental_vitePlugin({ base: options.route, configDir }),
+          withPreConfigureServer(
+            experimental_vitePlugin({ base: options.route, configDir }),
+          ),
         )
       }
     })
@@ -94,3 +97,27 @@ export default defineNuxtModule<ModuleOptions>({
     })
   },
 })
+
+/**
+ * Nuxt 5 specific
+ * Nitro's dev middleware renders every unclaimed route as a page
+ * Storybook's middleware has to be registered before it.
+ */
+function withPreConfigureServer(plugin: PluginOption): PluginOption {
+  if (
+    !plugin ||
+    Array.isArray(plugin) ||
+    plugin instanceof Promise ||
+    !plugin.configureServer
+  ) {
+    return plugin
+  }
+  const hook = plugin.configureServer
+  return {
+    ...plugin,
+    configureServer: {
+      handler: typeof hook === 'function' ? hook : hook.handler,
+      order: 'pre',
+    },
+  }
+}
