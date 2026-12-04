@@ -22,12 +22,12 @@ orientation: horizontal
 
     ::::prose-pre
     ---
-    code: npx storybook@10 init
+    code: npx storybook@11 init
     filename: v10
     language: bash
     ---
     ```bash
-    npx storybook@10 init
+    npx storybook@11 init
     ```
     ::::
   :::
