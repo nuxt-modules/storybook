@@ -276,7 +276,7 @@ onMounted(() => {
     transform: scale3d(1, 1, 1);
   }
 
-  .1% {
+  0.1% {
     transform: scale3d(1.1, 0.9, 1);
   }
 
