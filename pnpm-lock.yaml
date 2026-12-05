@@ -353,8 +353,8 @@ importers:
         specifier: 15.0.5
         version: 15.0.5(magicast@0.5.5)
       chromatic:
-        specifier: 18.15.5
-        version: 18.15.5
+        specifier: 18.15.6
+        version: 18.15.6
       h3:
         specifier: 1.15.11
         version: 1.15.11
@@ -5441,8 +5441,8 @@ packages:
     resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
     engines: {node: '>=18'}
 
-  chromatic@18.15.5:
-    resolution: {integrity: sha512-8BypdLI3svW1nVwtp8Q3JSZiZniwzJ45ste4UWdFdjCfnsFwSdPv7yn+zRSMiZyvuZzRlc3uhknilaO7ZqvmtQ==}
+  chromatic@18.15.6:
+    resolution: {integrity: sha512-NK4AmtaT9G/LTtE3AKOZkYKQ2et655SruNStz+ZwMTbEhXm9D80G82Q5kbVFH+K9hicpYgkX0YK+ebjos40jhw==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -10160,7 +10160,7 @@ snapshots:
   '@chromatic-com/storybook@5.6.0(storybook@11.0.0(@types/react@19.3.3)(react@19.3.1))':
     dependencies:
       '@neoconfetti/react': 1.0.0
-      chromatic: 18.15.5
+      chromatic: 18.15.6
       jsonfile: 6.2.1
       storybook: 11.0.0(@types/react@19.3.3)(react@19.3.1)
       strip-ansi: 7.2.0
@@ -16587,7 +16587,7 @@ snapshots:
 
   chownr@3.0.0: {}
 
-  chromatic@18.15.5:
+  chromatic@18.15.6:
     dependencies:
       semver: 7.8.6
 
