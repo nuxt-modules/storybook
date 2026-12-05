@@ -1,1 +1,5 @@
-export { registerEndpoint, mockComponent, mockNuxtImport } from '@storybook-vue/nuxt'
+export {
+  registerEndpoint,
+  mockComponent,
+  mockNuxtImport,
+} from '@storybook-vue/nuxt'
