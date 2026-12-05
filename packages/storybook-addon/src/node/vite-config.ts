@@ -69,7 +69,6 @@ export async function mergeViteConfig(
       'import.meta.client': 'true',
       'import.meta.server': 'false',
     },
-    envPrefix: ['NUXT_'],
     plugins: [
       replace({
         preventAssignment: true,
@@ -79,7 +78,10 @@ export async function mergeViteConfig(
         },
       }),
       previewOptionsPlugin({
-        runtimeConfig: nuxt.options.runtimeConfig,
+        runtimeConfig: {
+          app: nuxt.options.runtimeConfig.app,
+          public: nuxt.options.runtimeConfig.public,
+        },
       }).vite(),
       ...(vueBundlerPath ? [vueBundlerAliasPlugin(vueBundlerPath)] : []),
     ],

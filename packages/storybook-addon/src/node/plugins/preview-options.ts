@@ -2,7 +2,7 @@ import type { RuntimeConfig } from '@nuxt/schema'
 import { createUnplugin } from 'unplugin'
 
 export interface PreviewOptions {
-  runtimeConfig: RuntimeConfig
+  runtimeConfig: Pick<RuntimeConfig, 'app' | 'public'>
 }
 
 const VIRTUAL_ID = 'virtual:nuxt-storybook/options'

@@ -143,4 +143,33 @@ describe(mergeViteConfig, () => {
     )
     expect(vuePlugins).toHaveLength(1)
   })
+
+  it('exposes only the app and public runtime config to the preview', async () => {
+    const nuxt = mockNuxt()
+    nuxt.options.runtimeConfig.appSecret = 'secret'
+    nuxt.options.runtimeConfig.public = { apiBase: '/api' }
+    const merged = await mergeViteConfig({}, appConfig(), nuxt)
+
+    const plugin = merged.plugins?.find(
+      (plugin) =>
+        plugin &&
+        'name' in plugin &&
+        plugin.name === 'nuxt-storybook-preview-options',
+    )
+    const load = plugin && 'load' in plugin ? plugin.load : undefined
+    const code =
+      typeof load === 'function'
+        ? await load.call({}, 'virtual:nuxt-storybook/options')
+        : undefined
+
+    expect(code).toMatchInlineSnapshot(
+      `"export const runtimeConfig = {"app":{},"public":{"apiBase":"/api"}}"`,
+    )
+  })
+
+  it('does not expose NUXT_ env variables to the preview', async () => {
+    const merged = await mergeViteConfig({}, appConfig(), mockNuxt())
+
+    expect(merged.envPrefix).toBeUndefined()
+  })
 })
