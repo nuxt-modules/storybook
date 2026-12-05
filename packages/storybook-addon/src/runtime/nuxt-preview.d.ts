@@ -1,7 +1,7 @@
 declare module 'virtual:nuxt-storybook/options' {
   import type { RuntimeConfig } from '@nuxt/schema'
 
-  export const runtimeConfig: RuntimeConfig
+  export const runtimeConfig: Pick<RuntimeConfig, 'app' | 'public'>
 }
 
 declare module '#build/plugins' {
