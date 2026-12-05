@@ -1,3 +1,5 @@
+import { defineNuxtModule } from 'nuxt/kit'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
@@ -12,6 +14,12 @@ export default defineNuxtConfig({
     '@nuxtjs/storybook',
     '@nuxt/test-utils/module',
     '@nuxtjs/i18n',
+    defineNuxtModule({
+      meta: { storybook: false },
+      setup(_options, nuxt) {
+        nuxt.options.runtimeConfig.inlineAnalytics = true
+      },
+    }),
   ],
   runtimeConfig: {
     public: { apiBase: 'https://api.example.com' },

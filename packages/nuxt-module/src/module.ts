@@ -31,6 +31,18 @@ export interface ModuleOptions {
   enabled: boolean
 }
 
+declare module '@nuxt/schema' {
+  interface ModuleMeta {
+    /**
+     * Installs the module when Storybook loads the Nuxt app.
+     *
+     * @default true
+     * @remarks `false` skips the module's options, hooks and setup in Storybook.
+     */
+    storybook?: boolean
+  }
+}
+
 export default defineNuxtModule<ModuleOptions>({
   defaults: (nuxt) => ({
     enabled: true,

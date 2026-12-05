@@ -27,6 +27,39 @@ describe('loadNuxtViteConfig (standalone)', () => {
   )
 
   it(
+    'does not install the disabled modules, nor nuxt test utils',
+    { timeout: 120_000 },
+    async () => {
+      const { nuxt } = await loadNuxtViteConfig(playgroundDir, false, [
+        '@nuxtjs/i18n',
+      ])
+
+      // oxlint-disable-next-line eslint/no-underscore-dangle - Nuxt's own name for the installed modules
+      const installed = nuxt.options._installedModules.map(
+        ({ meta }) => meta?.name,
+      )
+      expect(installed).not.toContain('@nuxtjs/i18n')
+      expect(installed).not.toContain('@nuxt/test-utils')
+      expect(nuxt.options.modules).not.toContain('@nuxtjs/i18n')
+      expect(nuxt.options.modules).not.toContain('@nuxt/test-utils/module')
+    },
+  )
+
+  it(
+    'skips the setup of the modules whose meta sets `storybook: false`',
+    { timeout: 120_000 },
+    async () => {
+      const { nuxt } = await loadNuxtViteConfig(playgroundDir)
+
+      // The playground modules flag their setup in the runtime config
+      expect(nuxt.options.runtimeConfig).not.toHaveProperty('analytics')
+      expect(nuxt.options.runtimeConfig).not.toHaveProperty('inlineAnalytics')
+      // Set by the setup of @nuxtjs/i18n
+      expect(nuxt.options.runtimeConfig.public).toHaveProperty('i18n')
+    },
+  )
+
+  it(
     'swaps in a `$fetch` template that does not read the runtime config on import',
     { timeout: 120_000 },
     async () => {
