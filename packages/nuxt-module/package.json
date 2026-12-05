@@ -36,6 +36,10 @@
       "types": "./dist/preview.d.mts",
       "import": "./dist/preview.mjs"
     },
+    "./runtime": {
+      "types": "./dist/runtime.d.mts",
+      "import": "./dist/runtime.mjs"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/module.mjs",
@@ -50,6 +54,9 @@
       ],
       "preview": [
         "./dist/preview.d.mts"
+      ],
+      "runtime": [
+        "./dist/runtime.d.mts"
       ]
     }
   },
