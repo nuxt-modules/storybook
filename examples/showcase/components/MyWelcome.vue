@@ -21,15 +21,8 @@
   --tw-ring-shadow: 0 0 #0000;
   --tw-shadow: 0 0 #0000;
   font-family:
-    'Nunito Sans',
-    -apple-system,
-    '.SFNSText-Regular',
-    'San Francisco',
-    BlinkMacSystemFont,
-    'Segoe UI',
-    'Helvetica Neue',
-    Helvetica,
-    Arial,
+    'Nunito Sans', -apple-system, '.SFNSText-Regular', 'San Francisco',
+    BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial,
     sans-serif;
   margin: 0;
   -webkit-font-smoothing: antialiased;
