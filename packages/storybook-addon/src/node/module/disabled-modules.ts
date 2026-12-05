@@ -31,7 +31,9 @@ export async function removeDisabledModules(
       ({ nuxtModule }) => nuxtModule.getMeta?.(),
       () => undefined,
     )
-    return TEST_UTILS_MODULE_RE.test(meta?.name ?? '') || meta?.storybook !== false
+    return (
+      TEST_UTILS_MODULE_RE.test(meta?.name ?? '') || meta?.storybook !== false
+    )
   }
   const filterModules = async <T extends ModuleEntry>(
     entries: T[],
@@ -44,7 +46,7 @@ export async function removeDisabledModules(
   const extensions = nuxt.options.extensions.join(',')
   nuxt.options.modules = await filterModules(nuxt.options.modules, true)
   await Promise.all(
-    // oxlint-disable-next-line eslint/no-underscore-dangle 
+    // oxlint-disable-next-line eslint/no-underscore-dangle
     nuxt.options._layers.map(async ({ config, cwd }) => {
       config.modules &&= await filterModules(config.modules, true)
 
