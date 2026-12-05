@@ -1,6 +1,7 @@
 import { resolve } from 'pathe'
 import type { Nuxt } from '@nuxt/schema'
 import type { PluginOption, UserConfig as ViteConfig } from 'vite'
+import { servableDirs } from '../packages/storybook-addon/src/dirs'
 import { mergeViteConfig } from '../packages/storybook-addon/src/node/vite-config'
 
 function mockNuxt(): Nuxt {
@@ -171,5 +172,13 @@ describe(mergeViteConfig, () => {
     const merged = await mergeViteConfig({}, appConfig(), mockNuxt())
 
     expect(merged.envPrefix).toBeUndefined()
+  })
+
+  it('keeps the nuxt fs allow list and the default CORS policy', async () => {
+    const nuxtConfig: ViteConfig = { server: { fs: { allow: ['/workspace'] } } }
+    const merged = await mergeViteConfig({}, nuxtConfig, mockNuxt())
+
+    expect(merged.server?.cors).toBeUndefined()
+    expect(merged.server?.fs?.allow).toEqual(['/workspace', ...servableDirs])
   })
 })
