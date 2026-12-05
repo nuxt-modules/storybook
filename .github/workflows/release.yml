@@ -2,52 +2,14 @@ name: Release
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
-  pull_request:
-    branches:
-      - main
 
 # Remove default permissions of GITHUB_TOKEN for security
 # https://docs.github.com/en/actions/using-jobs/assigning-permissions-to-jobs
 permissions: {}
 
 jobs:
-  preview:
-    name: Preview release
-    runs-on: ubuntu-latest
-    if: ${{ github.repository_owner == 'nuxt-modules' }}
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: latest
-          registry-url: 'https://registry.npmjs.org/'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Prepare build environment
-        run: pnpm dev:prepare
-
-      - name: Build
-        run: pnpm build
-
-      - name: 📦 Release pkg.pr.new
-        run: pnpm pkg-pr-new publish --compact --pnpm './packages/*'
-
   release:
     name: Release
     environment: publish
