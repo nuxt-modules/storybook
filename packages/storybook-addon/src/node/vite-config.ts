@@ -1,7 +1,7 @@
 import replace from '@rollup/plugin-replace'
 import { resolvePath } from 'mlly'
 import { dirname, normalize } from 'pathe'
-import { mergeConfig, searchForWorkspaceRoot } from 'vite'
+import { mergeConfig } from 'vite'
 import type { Nuxt } from '@nuxt/schema'
 import type {
   EnvironmentOptions,
@@ -93,8 +93,7 @@ export async function mergeViteConfig(
       ],
     },
     server: {
-      cors: true,
-      fs: { allow: [searchForWorkspaceRoot(process.cwd()), ...servableDirs] },
+      fs: { allow: servableDirs },
     },
   })
 }
