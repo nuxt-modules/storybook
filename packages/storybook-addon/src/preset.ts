@@ -4,6 +4,7 @@ import { viteFinal as vueViteFinal } from '@storybook/vue3-vite/preset'
 import { mergeConfig } from 'vite'
 import type { ImportParser } from 'storybook/internal/core-server'
 import type { PresetProperty } from 'storybook/internal/types'
+import { readNamesOption } from './node/framework-options'
 import { nuxtImportParsers } from './node/import-parsers'
 import { loadNuxtViteConfig } from './node/load-nuxt'
 import {
@@ -17,6 +18,7 @@ import { mockComponentsPlugin } from './node/mocks/plugins/mock-components'
 import { mockImportsPlugin } from './node/mocks/plugins/mock-imports'
 import { storyFilesPlugin } from './node/mocks/plugins/story-files'
 import { storyHooksPlugins } from './node/mocks/plugins/story-hooks'
+import { readDisabledModules } from './node/module/disabled-modules'
 import { mergeViteConfig } from './node/vite-config'
 import type { StorybookConfig } from './types.d'
 
@@ -57,6 +59,7 @@ export const viteFinal: StorybookConfig['viteFinal'] = async (
   loadedNuxt = loadNuxtViteConfig(
     storybookViteConfig.root,
     options.configType === 'DEVELOPMENT',
+    await readDisabledModules(options),
   )
   const { components, imports, nuxt, serverComponentRuntime, viteConfig } =
     await loadedNuxt
@@ -101,26 +104,13 @@ export const experimental_importParsers = async (
     loadNuxtViteConfig(
       resolve(options.configDir, '..'),
       options.configType === 'DEVELOPMENT',
+      await readDisabledModules(options),
     ))
   return nuxtImportParsers(parsers, components, unimport)
 }
 
 type Options = Parameters<NonNullable<StorybookConfig['viteFinal']>>[1]
 
-async function storyHooks(options: Options): Promise<string[] | undefined> {
-  const framework = await options.presets.apply('framework')
-  const hooks: unknown =
-    typeof framework === 'string' ? undefined : framework.options?.storyHooks
-  if (hooks === undefined) {
-    return undefined
-  }
-  if (
-    !Array.isArray(hooks) ||
-    !hooks.every((hook) => typeof hook === 'string')
-  ) {
-    throw new TypeError(
-      '[nuxt-storybook] The `storyHooks` option of the framework must be an array of annotation names',
-    )
-  }
-  return hooks
+function storyHooks(options: Options): Promise<string[] | undefined> {
+  return readNamesOption(options, 'storyHooks', 'annotation names')
 }

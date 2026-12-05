@@ -26,6 +26,11 @@ type BuilderOptions = BuilderOptionsVite & {
 
 export interface FrameworkOptions extends FrameworkOptionsVue {
   /**
+   * Nuxt modules that should be disabled in Storybook.
+   */
+  disabledModules?: string[]
+
+  /**
    * The annotations of a story or a meta running story code, in the story
    * files calling a mock function. They run in the context of their story,
    * so the spies they use and the mocks they register are the ones of their story.
