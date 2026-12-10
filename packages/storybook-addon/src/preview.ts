@@ -15,9 +15,7 @@ import type { NuxtParameters } from './types'
 
 setup(async (vueApp, storyContext) => {
   if (!storyContext?.canvasElement) {
-    throw new Error(
-      '[nuxt-storybook] Storybook did not provide a story context',
-    )
+    return
   }
 
   await createStoryNuxtApp(
