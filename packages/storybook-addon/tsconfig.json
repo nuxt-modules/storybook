@@ -7,12 +7,13 @@
     "types": ["vite/client"],
     "skipLibCheck": false,
     "moduleResolution": "Bundler",
-    "resolveJsonModule": true,
-    "strict": true,
     "paths": {
-      "#app": ["./node_modules/nuxt/dist/app"],
-      "#app/entry": ["./node_modules/nuxt/dist/app/entry"]
-    }
+      "#app/*": ["./node_modules/nuxt/dist/app/*"],
+      "#components": ["./types/nuxt-components.d.ts"],
+      "#imports": ["./types/nuxt-imports.d.ts"]
+    },
+    "resolveJsonModule": true,
+    "strict": true
   },
-  "include": ["src/**/*", "shim.d.ts"]
+  "include": ["src/**/*"]
 }

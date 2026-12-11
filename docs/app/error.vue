@@ -13,16 +13,21 @@ useHead({
 })
 
 useSeoMeta({
-  title: 'Page not found',
   description: 'We are sorry but this page could not be found.',
+  title: 'Page not found',
 })
 
-const { data: navigation } = await useAsyncData('navigation', () =>
-  queryCollectionNavigation('docs'),
+const version = useDocsVersion()
+const { data: navigation } = await useAsyncData(
+  () => `navigation-${version.value.collection}`,
+  () => queryCollectionNavigation(version.value.collection),
+  {
+    transform: (items) => docsVersionNavigation(items, version.value),
+  },
 )
 const { data: files } = useLazyAsyncData(
-  'search',
-  () => queryCollectionSearchSections('docs'),
+  () => `search-${version.value.collection}`,
+  () => queryCollectionSearchSections(version.value.collection),
   {
     server: false,
   },

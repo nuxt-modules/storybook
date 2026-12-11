@@ -1,6 +1,6 @@
 {
   "name": "@storybook-vue/nuxt",
-  "version": "9.0.1",
+  "version": "11.0.0",
   "description": "Storybook addon for Nuxt and Vite",
   "license": "MIT",
   "homepage": "https://storybook.nuxtjs.org",
@@ -21,37 +21,32 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "node": "./dist/index.cjs",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./node": {
+      "types": "./dist/node.d.mts",
+      "import": "./dist/node.mjs"
     },
     "./preset": {
-      "types": "./dist/preset.d.ts",
-      "import": "./dist/preset.mjs",
-      "require": "./dist/preset.cjs"
+      "types": "./dist/preset.d.mts",
+      "import": "./dist/preset.mjs"
     },
     "./preview": {
-      "types": "./dist/preview.d.ts",
-      "import": "./dist/preview.mjs",
-      "default": "./preview.js"
+      "types": "./dist/preview.d.mts",
+      "import": "./dist/preview.mjs"
     },
     "./package.json": "./package.json"
   },
-  "main": "dist/index.cjs",
   "module": "dist/index.mjs",
-  "types": "dist/index.d.ts",
+  "types": "dist/index.d.mts",
   "files": [
     "dist/**/*",
     "template/**/*",
-    "README.md",
-    "*.js",
-    "*.mjs",
-    "*.cjs",
-    "*.d.ts"
+    "README.md"
   ],
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "build": "unbuild",
@@ -62,46 +57,46 @@
     "release": "pnpm changelogen --release --push && pnpm publish"
   },
   "peerDependencies": {
-    "nuxt": "^3.18.1 || ^4.0.0",
-    "storybook": "^10.3.4",
+    "@nuxt/schema": "^4.0.0 || ^5.0.0",
+    "@nuxt/vite-builder": "^4.0.0 || ^5.0.0",
+    "nuxt": "^4.0.0 || ^5.0.0",
+    "storybook": ">=11.0.0 <12.0.0-0",
     "vite": "^5.2.0 || ^6.0.0 || ^7.0.0 || ^8.0.0",
     "vue": "^3.4.0"
   },
   "dependencies": {
-    "@nuxt/kit": "^4.0.0",
-    "@nuxt/schema": "^4.0.0",
-    "@nuxt/vite-builder": "^4.0.0",
+    "@nuxt/kit": "^4.0.0 || ^5.0.0",
     "@rollup/plugin-replace": "^6.0.3",
-    "@storybook/builder-vite": "10.3.6",
-    "@storybook/vue3": "10.3.6",
-    "@storybook/vue3-vite": "10.3.6",
-    "json-stable-stringify": "^1.3.0",
+    "@storybook/builder-vite": "catalog:",
+    "@storybook/vue3": "catalog:",
+    "@storybook/vue3-vite": "catalog:",
+    "defu": "^6.1.4",
+    "h3": "^1.15.11",
+    "knitwork": "^1.3.0",
+    "magic-string": "^1.0.0",
     "mlly": "^1.8.0",
     "ofetch": "^1.5.1",
+    "oxc-parser": "^0.161.0",
     "pathe": "^2.0.3",
-    "unctx": "^2.4.1",
+    "ufo": "^1.6.1",
+    "unctx": "^3.0.0",
+    "unplugin": "^3.4.0",
     "vue-router": "^5.0.0"
   },
   "devDependencies": {
-    "@storybook/react-vite": "10.3.6",
-    "@vitejs/plugin-vue": "6.0.5",
-    "@vitejs/plugin-vue-jsx": "5.1.5",
-    "changelogen": "0.6.2",
-    "nuxt": "4.4.2",
-    "storybook": "10.3.6",
-    "typescript": "6.0.2",
-    "unbuild": "3.6.1",
-    "vue": "3.5.32"
+    "@nuxt/schema": "4.7.1",
+    "@nuxt/vite-builder": "4.7.1",
+    "@storybook/react-vite": "catalog:",
+    "@vitejs/plugin-vue": "6.1.1",
+    "changelogen": "catalog:",
+    "nuxt": "catalog:",
+    "storybook": "catalog:",
+    "typescript": "catalog:",
+    "unbuild": "catalog:",
+    "unimport": "7.0.3",
+    "vue": "catalog:"
   },
   "publishConfig": {
     "access": "public"
-  },
-  "bundler": {
-    "entries": [
-      "./src/index.ts",
-      "./src/preview.ts",
-      "./src/preset.ts"
-    ],
-    "platform": "node"
   }
 }

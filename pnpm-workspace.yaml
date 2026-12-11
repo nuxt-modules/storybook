@@ -4,18 +4,108 @@ packages:
   - examples/**
   - packages/**
 
-ignoredBuiltDependencies:
-  - '@parcel/watcher'
-  - '@tailwindcss/oxide'
-  - esbuild
-  - unrs-resolver
-  - vue-demi
+catalog:
+  '@chromatic-com/storybook': ^5.6.1
+  '@nuxt/image': 2.2.1
+  '@nuxtjs/i18n': 10.8.0
+  '@storybook/addon-docs': ^11.0.1
+  '@storybook/addon-links': ^11.0.1
+  '@storybook/builder-vite': ^11.0.1
+  '@storybook/react-vite': ^11.0.1
+  '@storybook/vue3': ^11.0.1
+  '@storybook/vue3-vite': ^11.0.1
+  changelogen: 0.6.2
+  nuxt: 4.7.1
+  storybook: ^11.0.1
+  typescript: 6.0.3
+  unbuild: 3.6.1
+  vue: 3.5.46
+  vue-router: 5.6.1
 
-onlyBuiltDependencies:
-  - better-sqlite3
-  - sharp
+catalogs:
+  docs:
+    '@iconify-json/lucide': 1.2.163
+    '@iconify-json/simple-icons': 1.2.105
+    '@iconify-json/vscode-icons': 1.2.103
+    '@nuxt/content': 3.17.0
+    '@nuxt/devtools': 4.3.0
+    '@nuxt/fonts': 1.2.2
+    '@nuxt/ui': 4.13.1
+    '@nuxtjs/mcp-toolkit': 0.24.5
+    '@nuxtjs/mdc': 0.23.4
+    '@takumi-rs/core': 2.22.1
+    '@vueuse/core': 15.1.0
+    better-sqlite3: 13.2.0
+    h3: 2.0.8
+    minimark: 1.0.0
+    nuxt: npm:nuxt-nightly@5.0.0-2612020132-5616c73
+    nuxt-content-twoslash: 0.4.0
+    nuxt-llms: 0.3.2
+    nuxt-og-image: 7.3.1
+    picomatch: 4.0.7
+    remark-emoji: 5.0.2
+    shiki: 4.6.0
+    tailwindcss: 4.3.5
+    twoslash: 0.3.9
+    ufo: 1.6.4
+    unist-util-visit: 5.2.0
+    vue: 3.5.46
+    vue-router: 5.6.1
+    vue-tsc: 3.3.14
+    zod: 4.6.7
+  nuxt5:
+    nuxt: npm:nuxt-nightly@5.0.0-2612020132-5616c73
+
+overrides:
+  '@nuxtjs/storybook': workspace:*
+  '@storybook-vue/nuxt': workspace:*
+
+linkWorkspacePackages: deep
+
+allowBuilds:
+  '@parcel/watcher': false
+  '@tailwindcss/oxide': false
+  esbuild: false
+  unrs-resolver: false
+  vue-demi: false
+  better-sqlite3: true
+  sharp: true
 
 peerDependencyRules:
   ignoreMissing:
     - vue
     - webpack
+
+minimumReleaseAge: 4320
+
+minimumReleaseAgeExclude:
+  - '@storybook/addon-docs@11.0.0'
+  - '@storybook/addon-links@11.0.0'
+  - '@storybook/builder-vite@11.0.0'
+  - '@storybook/react-vite@11.0.0'
+  - '@storybook/react@11.0.0'
+  - '@storybook/vue3-vite@11.0.0'
+  - '@storybook/vue3@11.0.0'
+  - storybook@11.0.0
+  - '@storybook/vite-plugin@0.2.0'
+  - oxc-parser@0.161.0
+  - '@oxc-project/types@0.161.0'
+  - '@oxc-parser/binding-android-arm-eabi@0.161.0'
+  - '@oxc-parser/binding-android-arm64@0.161.0'
+  - '@oxc-parser/binding-darwin-arm64@0.161.0'
+  - '@oxc-parser/binding-darwin-x64@0.161.0'
+  - '@oxc-parser/binding-freebsd-x64@0.161.0'
+  - '@oxc-parser/binding-linux-arm-gnueabihf@0.161.0'
+  - '@oxc-parser/binding-linux-arm-musleabihf@0.161.0'
+  - '@oxc-parser/binding-linux-arm64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-arm64-musl@0.161.0'
+  - '@oxc-parser/binding-linux-ppc64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-riscv64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-riscv64-musl@0.161.0'
+  - '@oxc-parser/binding-linux-s390x-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-x64-gnu@0.161.0'
+  - '@oxc-parser/binding-linux-x64-musl@0.161.0'
+  - '@oxc-parser/binding-openharmony-arm64@0.161.0'
+  - '@oxc-parser/binding-win32-arm64-msvc@0.161.0'
+  - '@oxc-parser/binding-win32-ia32-msvc@0.161.0'
+  - '@oxc-parser/binding-win32-x64-msvc@0.161.0'

@@ -1,6 +1,6 @@
 {
   "name": "@nuxtjs/storybook",
-  "version": "9.0.1",
+  "version": "11.0.0",
   "description": "Storybook module for Nuxt",
   "license": "MIT",
   "homepage": "https://storybook.nuxtjs.org",
@@ -36,6 +36,10 @@
       "types": "./dist/preview.d.mts",
       "import": "./dist/preview.mjs"
     },
+    "./runtime": {
+      "types": "./dist/runtime.d.mts",
+      "import": "./dist/runtime.mjs"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/module.mjs",
@@ -50,6 +54,9 @@
       ],
       "preview": [
         "./dist/preview.d.mts"
+      ],
+      "runtime": [
+        "./dist/runtime.d.mts"
       ]
     }
   },
@@ -57,7 +64,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "dev:prepare": "unbuild --stub",
@@ -65,22 +72,23 @@
     "prepack": "unbuild"
   },
   "dependencies": {
-    "@nuxt/devtools-kit": "^3.0.0",
-    "@nuxt/kit": "^3.18.1 || ^4.0.0",
+    "@nuxt/devtools-kit": "^4.0.0",
+    "@nuxt/kit": "^4.0.0 || ^5.0.0",
     "@storybook-vue/nuxt": "workspace:*",
-    "chalk": "^5.6.2",
+    "@storybook/vite-plugin": "^0.3.0",
     "consola": "^3.4.2",
     "defu": "^6.1.4",
-    "get-port-please": "^3.2.0",
+    "pathe": "^2.0.3",
     "ufo": "^1.6.1"
   },
   "devDependencies": {
-    "@nuxt/module-builder": "1.0.2",
-    "storybook": "10.3.6",
-    "unbuild": "3.6.1",
-    "vite": "8.0.3"
+    "@nuxt/module-builder": "1.0.4",
+    "storybook": "catalog:",
+    "unbuild": "catalog:",
+    "vite": "8.4.1"
   },
   "peerDependencies": {
-    "storybook": "^10.3.4"
+    "storybook": ">=11.0.0 <12.0.0-0",
+    "vite": "^6.3.0 || ^7.0.0 || ^8.0.0"
   }
 }

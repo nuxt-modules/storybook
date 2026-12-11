@@ -1,29 +1,47 @@
-import { defineContentConfig, defineCollection, z } from '@nuxt/content'
+import { defineCollection, defineContentConfig, z } from '@nuxt/content'
+
+const docsSchema = z.object({
+  links: z
+    .array(
+      z.object({
+        icon: z.string(),
+        label: z.string(),
+        target: z.string().optional(),
+        to: z.string(),
+      }),
+    )
+    .optional(),
+})
 
 export default defineContentConfig({
   collections: {
-    landing: defineCollection({
-      type: 'page',
-      source: 'index.md',
-    }),
-    docs: defineCollection({
-      type: 'page',
+    // The previous docs, fetched from the `10.x` branch at build time
+    docsV10: defineCollection({
+      schema: docsSchema,
       source: {
-        include: '**',
-        exclude: ['index.md'],
+        exclude: ['docs/content/index.md'],
+        include: 'docs/content/**',
+        prefix: '/10.x',
+        repository: {
+          branch: '10.x',
+          url: 'https://github.com/nuxt-modules/storybook',
+        },
       },
-      schema: z.object({
-        links: z
-          .array(
-            z.object({
-              label: z.string(),
-              icon: z.string(),
-              to: z.string(),
-              target: z.string().optional(),
-            }),
-          )
-          .optional(),
-      }),
+      type: 'page',
+    }),
+    // The docs of the current version, from this branch
+    docsV11: defineCollection({
+      schema: docsSchema,
+      source: {
+        exclude: ['index.md'],
+        include: '**',
+        prefix: '/',
+      },
+      type: 'page',
+    }),
+    landing: defineCollection({
+      source: 'index.md',
+      type: 'page',
     }),
   },
 })

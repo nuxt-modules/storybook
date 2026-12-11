@@ -1,21 +1,23 @@
 # Global settings applied to the whole site.
 
 [build]
-  # https://docs.netlify.com/configure-builds/file-based-configuration/#build-settings
+# https://docs.netlify.com/configure-builds/file-based-configuration/#build-settings
 
-  # Base directory containing the main package.json
-  # https://docs.netlify.com/configure-builds/overview/#definitions
-  base = "/"
+# Base directory containing the main package.json
+# https://docs.netlify.com/configure-builds/overview/#definitions
+base = "/"
 
-  # Command to build the site
-  command = "pnpm docs:build"
+# Command to build the site
+command = "pnpm docs:build"
 
-  # Directory containing the deploy-ready HTML files
-  publish = "docs/dist"
+# Directory containing the deploy-ready HTML files
+publish = "docs/dist"
 
 [build.environment]
-  # https://docs.netlify.com/configure-builds/environment-variables/
+# https://docs.netlify.com/configure-builds/environment-variables/
 
-  # Use relatively new Node.js version
-  # https://docs.netlify.com/configure-builds/manage-dependencies/#node-js-and-javascript
-  NODE_VERSION = "22.17.1"
+# Netlify installs pnpm (from `packageManager`) through Corepack, which needs to
+# be at least 0.34.5 to run pnpm 11+. Older Node.js releases (e.g. 22.17.1)
+# bundle an older Corepack and fail with `Cannot find module '.../bin/pnpm.cjs'`.
+# https://docs.netlify.com/configure-builds/manage-dependencies/#node-js-and-javascript
+NODE_VERSION = "26"

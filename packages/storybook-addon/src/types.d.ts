@@ -1,8 +1,17 @@
+import type { Endpoint } from './runtime/endpoints/registry'
 import type { StorybookConfig as StorybookConfigBase } from 'storybook/internal/types'
-import type { FrameworkOptions as FrameworkOptionsVue } from '@storybook/vue3-vite'
 import type {
-  StorybookConfigVite,
+  Args,
+  FrameworkOptions as FrameworkOptionsVue,
+  Meta as MetaVue,
+  Preview as PreviewVue,
+  StoryFn as StoryFnVue,
+  StoryObj as StoryObjVue,
+} from '@storybook/vue3-vite'
+import type { NuxtPayload } from 'nuxt/app'
+import type {
   BuilderOptions as BuilderOptionsVite,
+  StorybookConfigVite,
 } from '@storybook/builder-vite'
 
 declare let STORYBOOK_VUE_GLOBAL_PLUGINS: string[]
@@ -15,10 +24,24 @@ type BuilderOptions = BuilderOptionsVite & {
   outputDir?: string
 }
 
-type StorybookConfigFramework = {
-  framework:
-    | FrameworkName
-    | { name: FrameworkName; options: FrameworkOptionsVue }
+export interface FrameworkOptions extends FrameworkOptionsVue {
+  /**
+   * Nuxt modules that should be disabled in Storybook.
+   */
+  disabledModules?: string[]
+
+  /**
+   * The annotations of a story or a meta running story code, in the story
+   * files calling a mock function. They run in the context of their story,
+   * so the spies they use and the mocks they register are the ones of their story.
+   *
+   * @default ['afterEach', 'beforeEach', 'loaders', 'play']
+   */
+  storyHooks?: string[]
+}
+
+interface StorybookConfigFramework {
+  framework: FrameworkName | { name: FrameworkName; options: FrameworkOptions }
   core?: Omit<StorybookConfigBase['core'], 'builder'> & {
     builder?:
       | BuilderName
@@ -27,6 +50,51 @@ type StorybookConfigFramework = {
           options?: BuilderOptions
         }
   }
+}
+
+export interface NuxtParameters {
+  /**
+   * Endpoints answered from inside the preview for this story, keyed by URL.
+   */
+  endpoints?: Record<string, Endpoint>
+
+  /**
+   * Lets the story navigate away from its route, in the router or to another site.
+   *
+   * @default false
+   * @remarks `false` keeps the story where it is and reports each attempt to the `navigation` spy.
+   */
+  navigation?: boolean
+
+  /**
+   * Route the story's Nuxt app starts on.
+   *
+   * @default '/'
+   */
+  route?: string
+
+  /**
+   * Values merged into the app's runtime config before the story's Nuxt app is created.
+   */
+  runtimeConfig?: DeepPartial<NonNullable<NuxtPayload['config']>>
+}
+
+export type Meta<TCmpOrArgs = Args> = MetaVue<TCmpOrArgs> & WithNuxtParameters
+
+export type Preview = PreviewVue & WithNuxtParameters
+
+export type StoryFn<TCmpOrArgs = Args> = StoryFnVue<TCmpOrArgs> &
+  WithNuxtParameters
+
+export type StoryObj<TMetaOrCmpOrArgs = Args> = StoryObjVue<TMetaOrCmpOrArgs> &
+  WithNuxtParameters
+
+type DeepPartial<T> =
+  T extends Record<string, unknown> ? { [K in keyof T]?: DeepPartial<T[K]> } : T
+
+/** Adds `parameters.nuxt` to the CSF3 annotations of `@storybook/vue3-vite`. */
+interface WithNuxtParameters {
+  parameters?: { nuxt?: NuxtParameters }
 }
 
 /**

@@ -1,4 +1,5 @@
 import { defineBuildConfig } from 'unbuild'
+
 export default defineBuildConfig({
   entries: [
     // Default module entry (handled by nuxt-module-build)
@@ -6,6 +7,7 @@ export default defineBuildConfig({
     // Re-export preset and preview from @storybook-vue/nuxt
     { input: 'src/preset', name: 'preset' },
     { input: 'src/preview', name: 'preview' },
+    { input: 'src/runtime/index', name: 'runtime' },
   ],
   declaration: true,
   externals: [
@@ -17,6 +19,7 @@ export default defineBuildConfig({
     '@storybook-vue/nuxt',
     '@storybook-vue/nuxt/preset',
     '@storybook-vue/nuxt/preview',
+    '@nuxt/schema',
   ],
   // Ignore warnings
   failOnWarn: false,

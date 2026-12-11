@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { queryCollection } from '@nuxt/content/server'
 
 export default defineMcpTool({
+  cache: '1h',
   description: `Retrieves the full content and details of a specific documentation page.
 
 WHEN TO USE: Use this tool when you know the EXACT path to a documentation page. Common use cases:
@@ -13,14 +14,6 @@ WHEN TO USE: Use this tool when you know the EXACT path to a documentation page.
 WHEN NOT TO USE: If you don't know the exact path and need to search/explore, use list-pages first.
 
 WORKFLOW: This tool returns the complete page content including title, description, and full markdown. Use this when you need to provide detailed answers or code examples from specific documentation pages.`,
-  inputSchema: {
-    path: z
-      .string()
-      .describe(
-        'The page path from list-pages or provided by the user (e.g., /getting-started/installation)',
-      ),
-  },
-  cache: '1h',
   handler: async ({ path }) => {
     const event = useEvent()
     const url = getRequestURL(event)
@@ -29,38 +22,43 @@ WORKFLOW: This tool returns the complete page content including title, descripti
       : url.origin
 
     try {
-      const page = await queryCollection(event, 'docs')
+      const page = await queryCollection(event, docsVersionOf(path).collection)
         .where('path', '=', path)
         .select('title', 'path', 'description')
         .first()
 
       if (!page) {
         return {
-          content: [{ type: 'text', text: 'Page not found' }],
+          content: [{ text: 'Page not found', type: 'text' }],
           isError: true,
         }
       }
 
-      const content = await $fetch<string>(`/raw${path}.md`, {
-        baseURL: siteUrl,
-      })
+      const content = await pageMarkdown(event, path)
 
       const result = {
-        title: page.title,
-        path: page.path,
-        description: page.description,
         content,
+        description: page.description,
+        path: page.path,
+        title: page.title,
         url: `${siteUrl}${page.path}`,
       }
 
       return {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+        content: [{ text: JSON.stringify(result, null, 2), type: 'text' }],
       }
     } catch {
       return {
-        content: [{ type: 'text', text: 'Failed to get page' }],
+        content: [{ text: 'Failed to get page', type: 'text' }],
         isError: true,
       }
     }
+  },
+  inputSchema: {
+    path: z
+      .string()
+      .describe(
+        'The page path from list-pages or provided by the user (e.g., /getting-started/installation)',
+      ),
   },
 })

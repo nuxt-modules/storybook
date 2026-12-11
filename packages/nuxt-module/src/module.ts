@@ -1,33 +1,21 @@
 import { defineNuxtModule } from '@nuxt/kit'
+import { experimental_vitePlugin } from '@storybook/vite-plugin'
+import defu from 'defu'
+import { relative, resolve } from 'pathe'
+import { joinURL, withTrailingSlash } from 'ufo'
+import type { PluginOption } from 'vite'
 import type { LogLevel } from './logger'
-import { logger } from './logger'
-
-import { setupStorybook } from './storybook'
+import { colors, logger } from './logger'
 
 export type * from '@storybook-vue/nuxt'
 
 export interface ModuleOptions {
   /**
-   * The route where the Storybook application will be available in development mode.
+   * The route where the Storybook application is served by the Nuxt dev server.
    *
    * @default '/_storybook'
    */
   route: string
-
-  /**
-   * The port where the Storybook application server will be started.
-   *
-   * @default 6006
-   */
-  port: number
-
-  /**
-   * The host where the Storybook application server will be started.
-   *
-   * @default Environment variable 'STORYBOOK_HOST' or 'http://localhost'
-   * @example 'http://localhost'
-   */
-  host: string
 
   /**
    * Log level for the terminal output.
@@ -41,53 +29,107 @@ export interface ModuleOptions {
    * @default true
    */
   enabled: boolean
+}
 
-  /**
-   * Whether to enable HTTPS.
-   *
-   * @default false
-   *
-   * @example
-   * ```
-   * https: {
-   *   key: './server.key',
-   *   cert: './server.crt'
-   * }
-   * ```
-   */
-  https: boolean | { key: string; cert: string }
+declare module '@nuxt/schema' {
+  interface ModuleMeta {
+    /**
+     * Installs the module when Storybook loads the Nuxt app.
+     *
+     * @default true
+     * @remarks `false` skips the module's options, hooks and setup in Storybook.
+     */
+    storybook?: boolean
+  }
 }
 
 export default defineNuxtModule<ModuleOptions>({
+  defaults: (nuxt) => ({
+    enabled: true,
+    logLevel: nuxt.options.logLevel === 'silent' ? 0 : 3,
+    route: '/_storybook',
+  }),
   meta: {
-    name: '@nuxtjs/storybook',
-    configKey: 'storybook',
     compatibility: {
-      nuxt: '^3.18.1 || ^4.0.0',
       builder: {
         // Not compatible with webpack
         webpack: false,
       },
+      nuxt: '^4.0.0 || ^5.0.0',
     },
+    configKey: 'storybook',
+    name: '@nuxtjs/storybook',
   },
-  defaults: (nuxt) => ({
-    host: import.meta.env?.STORYBOOK_HOST || 'http://localhost',
-    route: '/_storybook',
-    port: 6006,
-    logLevel: nuxt.options.logLevel === 'silent' ? 0 : 3,
-    enabled: true,
-    https: false,
-  }),
-  async setup(options, nuxt) {
-    if (import.meta.env?.__STORYBOOK__ || !options.enabled) return
+  setup(options, nuxt) {
+    if (!options.enabled) {
+      return
+    }
 
     logger.level = options.logLevel
 
+    const configDir = resolve(nuxt.options.rootDir, '.storybook')
+    nuxt.options.typescript = defu(nuxt.options.typescript, {
+      tsConfig: {
+        include: [relative(nuxt.options.buildDir, resolve(configDir, '**/*'))],
+      },
+    })
+
+    if (!nuxt.options.dev) {
+      return
+    }
+
     logger.verbose('🔌  Storybook Module Setup')
 
-    // Defer Storybook startup until Nuxt's HTTP server is ready
-    nuxt.hook('listen', async () => {
-      await setupStorybook(options, nuxt)
+    nuxt.hook('vite:extendConfig', (config, { isClient }) => {
+      if (isClient) {
+        config.plugins!.push(
+          withPreConfigureServer(
+            experimental_vitePlugin({ base: options.route, configDir }),
+          ),
+        )
+      }
+    })
+
+    nuxt.hook('listen', (_server, listener) => {
+      logger.log(
+        `  ➜ Storybook: ${colors.underline(withTrailingSlash(joinURL(listener.url, options.route)))}`,
+      )
+    })
+
+    nuxt.hook('devtools:customTabs', (tabs) => {
+      tabs.push({
+        icon: 'devicon:storybook',
+        name: 'nuxt-storybook',
+        title: 'Storybook',
+        view: {
+          src: withTrailingSlash(options.route),
+          type: 'iframe',
+        },
+      })
     })
   },
 })
+
+/**
+ * Nuxt 5 specific
+ * Nitro's dev middleware renders every unclaimed route as a page
+ * Storybook's middleware has to be registered before it.
+ */
+function withPreConfigureServer(plugin: PluginOption): PluginOption {
+  if (
+    !plugin ||
+    Array.isArray(plugin) ||
+    plugin instanceof Promise ||
+    !plugin.configureServer
+  ) {
+    return plugin
+  }
+  const hook = plugin.configureServer
+  return {
+    ...plugin,
+    configureServer: {
+      handler: typeof hook === 'function' ? hook : hook.handler,
+      order: 'pre',
+    },
+  }
+}

@@ -1,82 +1,110 @@
-import { describe, expect, it } from 'vitest'
+import type { PluginOption } from 'vite'
 
-/**
- * Unit tests for the @nuxtjs/storybook module setup behavior.
- *
- * These tests verify that the module properly defers Storybook startup
- * to Nuxt's 'listen' hook, preventing the timing issue where Storybook
- * would start before Nuxt's HTTP server was ready (causing proxy EAGAIN errors).
- *
- * We test the module.ts file directly by reading its source and verifying
- * the hook registration pattern. This is simpler than mocking the full
- * @nuxt/kit environment.
- *
- * Note: Full integration tests with actual Storybook server are not possible
- * in Vitest due to @nuxt/test-utils limitations with dev mode. For E2E testing
- * of Storybook startup, use Playwright tests instead.
- */
+vi.mock(import('@storybook/vite-plugin'), () => ({
+  experimental_vitePlugin: vitePlugin,
+}))
+
+type StubNuxt = ReturnType<typeof createStubNuxt>
+
+function createStubNuxt(dev = true) {
+  const handlers = new Map<string, ((...args: never[]) => unknown)[]>()
+  const hook = (name: string, fn: (...args: never[]) => unknown) => {
+    handlers.set(name, [...(handlers.get(name) ?? []), fn])
+  }
+  const callHook = async (name: string, ...args: unknown[]) => {
+    await Promise.all(
+      (handlers.get(name) ?? []).map((fn) => fn(...(args as never[]))),
+    )
+  }
+  return {
+    _version: '4.0.0',
+    callHook,
+    hook,
+    hooks: { addHooks: () => {}, callHook, hook },
+    options: {
+      buildDir: '/app/.nuxt',
+      dev,
+      logLevel: 'info',
+      rootDir: '/app',
+      storybook: {},
+      typescript: {},
+    },
+    registeredHooks: () => [...handlers.keys()].toSorted(),
+  }
+}
+
+async function runModuleSetup(
+  nuxt: StubNuxt,
+  options: Record<string, unknown> = {},
+) {
+  const module = (await import('../packages/nuxt-module/src/module')).default
+  await (module as unknown as (o: object, n: StubNuxt) => Promise<void>)(
+    options,
+    nuxt,
+  )
+}
+
+async function extendViteConfig(nuxt: StubNuxt, isClient: boolean) {
+  const config: { plugins: PluginOption[] } = { plugins: [] }
+  await nuxt.callHook('vite:extendConfig', config, { isClient })
+  return config.plugins
+}
+
+function pluginName(plugin: PluginOption) {
+  return plugin && 'name' in plugin ? plugin.name : plugin
+}
+
 describe('storybook module setup', () => {
-  it('module uses listen hook to defer storybook startup', async () => {
-    // Read the actual module source to verify the pattern
-    const fs = await import('node:fs/promises')
-    const path = await import('pathe')
+  it('adds the storybook vite plugin to the client vite config only', async () => {
+    const nuxt = createStubNuxt()
+    await runModuleSetup(nuxt)
 
-    const moduleSource = await fs.readFile(
-      path.resolve(__dirname, '../packages/nuxt-module/src/module.ts'),
-      'utf-8',
-    )
-
-    // The fix pattern: nuxt.hook('listen', ...) should be used instead of
-    // calling setupStorybook directly in setup()
-    expect(moduleSource).toContain("nuxt.hook('listen'")
-
-    // setupStorybook should be called inside the listen hook callback
-    expect(moduleSource).toMatch(
-      /nuxt\.hook\s*\(\s*['"]listen['"]\s*,\s*async\s*\(\)\s*=>\s*\{\s*await\s+setupStorybook/,
-    )
-
-    // setupStorybook should NOT be called directly in the setup function
-    // (outside of the listen hook)
-    // Find the setup function and extract content before the listen hook
-    const setupStart = moduleSource.indexOf('async setup(')
-    expect(setupStart).toBeGreaterThan(-1)
-
-    const listenHookPos = moduleSource.indexOf("nuxt.hook('listen'", setupStart)
-    expect(listenHookPos).toBeGreaterThan(setupStart)
-
-    // Get content between setup start and listen hook
-    const beforeHook = moduleSource.slice(setupStart, listenHookPos)
-    // setupStorybook should not be called before the hook
-    expect(beforeHook).not.toContain('setupStorybook(')
+    expect(await extendViteConfig(nuxt, false)).toStrictEqual([])
+    const plugins = await extendViteConfig(nuxt, true)
+    expect(plugins.map(pluginName)).toMatchInlineSnapshot(`
+      [
+        "storybook:vite-plugin",
+      ]
+    `)
   })
 
-  it('module checks for __STORYBOOK__ env before registering hook', async () => {
-    const fs = await import('node:fs/promises')
-    const path = await import('pathe')
+  it('points the devtools tab at the storybook route', async () => {
+    const nuxt = createStubNuxt()
+    await runModuleSetup(nuxt, { route: '/stories' })
 
-    const moduleSource = await fs.readFile(
-      path.resolve(__dirname, '../packages/nuxt-module/src/module.ts'),
-      'utf-8',
-    )
+    const tabs: { view: object }[] = []
+    await nuxt.callHook('devtools:customTabs', tabs)
 
-    // Should check for __STORYBOOK__ to avoid recursion
-    expect(moduleSource).toContain('__STORYBOOK__')
-    // Should early return when inside Storybook
-    expect(moduleSource).toMatch(/if\s*\(\s*import\.meta\.env\?\.__STORYBOOK__/)
+    expect(tabs.map((tab) => tab.view)).toMatchInlineSnapshot(`
+      [
+        {
+          "src": "/stories/",
+          "type": "iframe",
+        },
+      ]
+    `)
   })
 
-  it('module checks enabled option before registering hook', async () => {
-    const fs = await import('node:fs/promises')
-    const path = await import('pathe')
+  it('registers no dev hooks outside of nuxt dev', async () => {
+    const nuxt = createStubNuxt(false)
+    await runModuleSetup(nuxt)
 
-    const moduleSource = await fs.readFile(
-      path.resolve(__dirname, '../packages/nuxt-module/src/module.ts'),
-      'utf-8',
-    )
+    expect(nuxt.registeredHooks()).toMatchInlineSnapshot(`[]`)
+    expect(nuxt.options.typescript).toMatchInlineSnapshot(`
+      {
+        "tsConfig": {
+          "include": [
+            "../.storybook/**/*",
+          ],
+        },
+      }
+    `)
+  })
 
-    // Should check if module is enabled
-    expect(moduleSource).toContain('options.enabled')
-    // Should have enabled in defaults
-    expect(moduleSource).toMatch(/enabled:\s*true/)
+  it('registers nothing when the module is disabled', async () => {
+    const nuxt = createStubNuxt()
+    await runModuleSetup(nuxt, { enabled: false })
+
+    expect(nuxt.registeredHooks()).toMatchInlineSnapshot(`[]`)
   })
 })

@@ -1,16 +1,16 @@
-import type { StorybookConfig } from '@nuxtjs/storybook'
+import { defineMain } from '@storybook-vue/nuxt/node'
 import Inspect from 'vite-plugin-inspect'
 
-const config: StorybookConfig = {
+export default defineMain({
+  addons: ['@storybook/addon-docs', '@chromatic-com/storybook'],
+  framework: {
+    name: '@storybook-vue/nuxt',
+    options: { docgen: 'vue-component-meta' },
+  },
   stories: [
     '../components/**/*.mdx',
     '../components/**/*.stories.@(js|jsx|ts|tsx|mdx)',
   ],
-  addons: ['@storybook/addon-docs', '@chromatic-com/storybook'],
-  framework: {
-    name: '@storybook-vue/nuxt',
-    options: {},
-  },
   viteFinal: (config) => {
     // For debugging purposes
     // View intermediate state of Vite plugins at http://localhost:6006/__inspect
@@ -22,5 +22,4 @@ const config: StorybookConfig = {
     )
     return config
   },
-}
-export default config
+})

@@ -9,53 +9,53 @@ definePageMeta({
 
 const route = useRoute()
 const { toc } = useAppConfig()
+const version = useDocsVersion()
 const navigation = inject<Ref<ContentNavigationItem[]>>('navigation')
 
 const { data: page } = await useAsyncData(route.path, () =>
-  queryCollection('docs').path(route.path).first(),
+  queryCollection(version.value.collection).path(route.path).first(),
 )
 if (!page.value) {
   throw createError({
+    fatal: true,
     statusCode: 404,
     statusMessage: 'Page not found',
-    fatal: true,
   })
 }
 
-const { data: surround } = await useAsyncData(`${route.path}-surround`, () => {
-  return queryCollectionItemSurroundings('docs', route.path, {
+const { data: surround } = await useAsyncData(`${route.path}-surround`, () =>
+  queryCollectionItemSurroundings(version.value.collection, route.path, {
     fields: ['description'],
-  })
-})
+  }),
+)
 
 const title = page.value.seo?.title || page.value.title
 const description = page.value.seo?.description || page.value.description
 
 useSeoMeta({
-  title,
-  ogTitle: title,
   description,
   ogDescription: description,
+  ogTitle: title,
+  title,
 })
 
 const headline = computed(() =>
   findPageHeadline(navigation?.value, page.value?.path),
 )
 
-defineOgImage('Docs', {
-  title: page.value.title,
+defineOgImage('DocsTakumi', {
   description: page.value.description,
-  headline: headline.value,
+  title: page.value.title,
 })
 
 const links = computed(() => {
   const links = []
-  if (toc?.bottom?.edit) {
+  if (page.value?.stem) {
     links.push({
       icon: 'i-lucide-external-link',
       label: 'Edit this page',
-      to: `${toc.bottom.edit}/${page?.value?.stem}.${page?.value?.extension}`,
       target: '_blank',
+      to: docsEditUrl(version.value, page.value.stem, page.value.extension),
     })
   }
 

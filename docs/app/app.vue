@@ -1,28 +1,33 @@
 <script setup lang="ts">
 const { seo } = useAppConfig()
 
-const { data: navigation } = await useAsyncData('navigation', () =>
-  queryCollectionNavigation('docs'),
+const version = useDocsVersion()
+const { data: navigation } = await useAsyncData(
+  () => `navigation-${version.value.collection}`,
+  () => queryCollectionNavigation(version.value.collection),
+  {
+    transform: (items) => docsVersionNavigation(items, version.value),
+  },
 )
 const { data: files } = useLazyAsyncData(
-  'search',
-  () => queryCollectionSearchSections('docs'),
+  () => `search-${version.value.collection}`,
+  () => queryCollectionSearchSections(version.value.collection),
   {
     server: false,
   },
 )
 
 useHead({
-  meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
-  link: [{ rel: 'icon', href: '/favicon.ico' }],
   htmlAttrs: {
     lang: 'en',
   },
+  link: [{ href: '/favicon.ico', rel: 'icon' }],
+  meta: [{ content: 'width=device-width, initial-scale=1', name: 'viewport' }],
 })
 
 useSeoMeta({
-  titleTemplate: `%s - ${seo?.siteName}`,
   ogSiteName: seo?.siteName,
+  titleTemplate: `%s - ${seo?.siteName}`,
   twitterCard: 'summary_large_image',
 })
 

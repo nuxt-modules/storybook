@@ -10,13 +10,13 @@ on:
 
 jobs:
   ci:
+    name: ci (${{ matrix.os }}${{ matrix.nuxt != 4 && format(', nuxt {0}', matrix.nuxt) || '' }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Keep this in sync with the oldest Node.js version supported by the storybook
-        node: [20.19.0, 22, 24]
         os: [ubuntu-latest, windows-latest, macos-latest]
+        nuxt: [4, 5]
     permissions:
       contents: read
     env:
@@ -24,20 +24,28 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install pnpm
-        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 26
           cache: pnpm
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Use Nuxt ${{ matrix.nuxt }}
+        if: ${{ matrix.nuxt != 4 }}
+        run: node .github/scripts/use-nuxt.mjs ${{ matrix.nuxt }}
+
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install ${{ matrix.nuxt != 4 && '--no-frozen-lockfile' || '' }}
+
+      - name: Check Nuxt version
+        shell: bash
+        run: node -e "const v = require('./playground/node_modules/nuxt/package.json').version; if (!v.startsWith('${{ matrix.nuxt }}.')) throw new Error('Expected Nuxt ${{ matrix.nuxt }}, got ' + v)"
 
       - name: Prepare types
         run: pnpm dev:prepare
@@ -58,9 +66,9 @@ jobs:
         run: pnpm test:playwright
 
       - name: Upload Playwright report
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ runner.os }}-${{ matrix.node }}
+          name: playwright-report-${{ runner.os }}-nuxt${{ matrix.nuxt }}
           path: playwright-report/
           retention-days: 30

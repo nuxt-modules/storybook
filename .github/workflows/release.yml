@@ -2,52 +2,17 @@ name: Release
 
 on:
   push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+    tags:
+      - 'v*'
 
 # Remove default permissions of GITHUB_TOKEN for security
 # https://docs.github.com/en/actions/using-jobs/assigning-permissions-to-jobs
 permissions: {}
 
 jobs:
-  preview:
-    name: Preview release
-    runs-on: ubuntu-latest
-    if: ${{ github.repository_owner == 'nuxt-modules' }}
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Setup Node.js
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
-        with:
-          node-version: latest
-          registry-url: 'https://registry.npmjs.org/'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Prepare build environment
-        run: pnpm dev:prepare
-
-      - name: Build
-        run: pnpm build
-
-      - name: 📦 Release pkg.pr.new
-        run: pnpm pkg-pr-new publish './packages/*'
-
   release:
     name: Release
+    environment: publish
     concurrency:
       group: release
     permissions:
@@ -57,13 +22,13 @@ jobs:
     if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.repository_owner == 'nuxt-modules' }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
-      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           registry-url: 'https://registry.npmjs.org/'
           package-manager-cache: false
 
@@ -71,7 +36,13 @@ jobs:
         run: pnpm install
 
       - name: Publish packages
-        run: pnpm publish --recursive --access public --no-git-checks --provenance --tag latest
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta) ]]; then
+            DIST_TAG=next
+          else
+            DIST_TAG=latest
+          fi
+          pnpm publish --recursive --access public --no-git-checks --provenance --tag "$DIST_TAG"
 
       - name: Create GitHub Release
         run: pnpm release-notes
