@@ -93,8 +93,10 @@ jobs:
       - name: Create Sample Project
         shell: bash
         run: |
+          # Scaffold with a locked @nuxt/cli version
+          NUXT_CLI_VERSION="$(node .github/scripts/use-nuxt.mjs --cli-version)"
           cd "${{ runner.temp }}"
-          CI=true npx nuxi init example --template minimal --packageManager pnpm --no-modules --no-install --force --gitInit=false
+          CI=true pnpm create nuxt@$NUXT_CLI_VERSION example --template minimal --packageManager pnpm --no-modules --no-install --force --gitInit=false
           cd example
           # Configure scoped registries globally so pnpm can find our packages
           pnpm config set @nuxtjs:registry $VERDACCIO_REGISTRY
