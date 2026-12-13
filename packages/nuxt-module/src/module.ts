@@ -1,7 +1,10 @@
 import { defineNuxtModule } from '@nuxt/kit'
 import { experimental_vitePlugin } from '@storybook/vite-plugin'
 import defu from 'defu'
+import type { Nuxt } from '@nuxt/schema'
 import { relative, resolve } from 'pathe'
+import { readPackageJSON } from 'pkg-types'
+import { satisfies } from 'semver'
 import { joinURL, withTrailingSlash } from 'ufo'
 import type { PluginOption } from 'vite'
 import type { LogLevel } from './logger'
@@ -43,6 +46,8 @@ declare module '@nuxt/schema' {
   }
 }
 
+const MIN_VITE_DEVTOOLS_VERSION = '0.9.2'
+
 export default defineNuxtModule<ModuleOptions>({
   defaults: (nuxt) => ({
     enabled: true,
@@ -60,11 +65,10 @@ export default defineNuxtModule<ModuleOptions>({
     configKey: 'storybook',
     name: '@nuxtjs/storybook',
   },
-  setup(options, nuxt) {
+  async setup(options, nuxt) {
     if (!options.enabled) {
       return
     }
-
     logger.level = options.logLevel
 
     const configDir = resolve(nuxt.options.rootDir, '.storybook')
@@ -80,11 +84,14 @@ export default defineNuxtModule<ModuleOptions>({
 
     logger.verbose('🔌  Storybook Module Setup')
 
+    const isUsingViteDevtools =
+      Boolean(nuxt.options.vite?.devtools) && (await isViteDevtoolsSupported(nuxt))
+
     nuxt.hook('vite:extendConfig', (config, { isClient }) => {
       if (isClient) {
         config.plugins!.push(
           withPreConfigureServer(
-            experimental_vitePlugin({ base: options.route, configDir }),
+            experimental_vitePlugin({ base: options.route, configDir, devtools: isUsingViteDevtools }),
           ),
         )
       }
@@ -96,17 +103,19 @@ export default defineNuxtModule<ModuleOptions>({
       )
     })
 
-    nuxt.hook('devtools:customTabs', (tabs) => {
-      tabs.push({
-        icon: 'devicon:storybook',
-        name: 'nuxt-storybook',
-        title: 'Storybook',
-        view: {
-          src: withTrailingSlash(options.route),
-          type: 'iframe',
-        },
+    if (!isUsingViteDevtools) {
+      nuxt.hook('devtools:customTabs', (tabs) => {
+        tabs.push({
+          icon: 'devicon:storybook',
+          name: 'nuxt-storybook',
+          title: 'Storybook',
+          view: {
+            src: withTrailingSlash(options.route),
+            type: 'iframe',
+          },
+        })
       })
-    })
+    }
   },
 })
 
@@ -132,4 +141,19 @@ function withPreConfigureServer(plugin: PluginOption): PluginOption {
       order: 'pre',
     },
   }
+}
+// todo remove in 2027
+async function isViteDevtoolsSupported(nuxt: Nuxt): Promise<boolean> {
+  try {
+    const { version } = await readPackageJSON('@vitejs/devtools', {
+      from: [nuxt.options.rootDir, ...nuxt.options.modulesDir],
+    })
+    if (version && satisfies(version, `>=${MIN_VITE_DEVTOOLS_VERSION}`, { includePrerelease: true })) {
+      return true
+    }
+    logger.verbose(`@vitejs/devtools ${version} is older than ${MIN_VITE_DEVTOOLS_VERSION}, using the Nuxt DevTools tab`)
+  } catch {
+    logger.verbose('@vitejs/devtools could not be resolved, using the Nuxt DevTools tab')
+  }
+  return false
 }
