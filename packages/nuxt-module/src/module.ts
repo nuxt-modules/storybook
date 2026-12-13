@@ -85,13 +85,18 @@ export default defineNuxtModule<ModuleOptions>({
     logger.verbose('🔌  Storybook Module Setup')
 
     const isUsingViteDevtools =
-      Boolean(nuxt.options.vite?.devtools) && (await isViteDevtoolsSupported(nuxt))
+      Boolean(nuxt.options.vite?.devtools) &&
+      (await isViteDevtoolsSupported(nuxt))
 
     nuxt.hook('vite:extendConfig', (config, { isClient }) => {
       if (isClient) {
         config.plugins!.push(
           withPreConfigureServer(
-            experimental_vitePlugin({ base: options.route, configDir, devtools: isUsingViteDevtools }),
+            experimental_vitePlugin({
+              base: options.route,
+              configDir,
+              devtools: isUsingViteDevtools,
+            }),
           ),
         )
       }
@@ -148,12 +153,21 @@ async function isViteDevtoolsSupported(nuxt: Nuxt): Promise<boolean> {
     const { version } = await readPackageJSON('@vitejs/devtools', {
       from: [nuxt.options.rootDir, ...nuxt.options.modulesDir],
     })
-    if (version && satisfies(version, `>=${MIN_VITE_DEVTOOLS_VERSION}`, { includePrerelease: true })) {
+    if (
+      version &&
+      satisfies(version, `>=${MIN_VITE_DEVTOOLS_VERSION}`, {
+        includePrerelease: true,
+      })
+    ) {
       return true
     }
-    logger.verbose(`@vitejs/devtools ${version} is older than ${MIN_VITE_DEVTOOLS_VERSION}, using the Nuxt DevTools tab`)
+    logger.verbose(
+      `@vitejs/devtools ${version} is older than ${MIN_VITE_DEVTOOLS_VERSION}, using the Nuxt DevTools tab`,
+    )
   } catch {
-    logger.verbose('@vitejs/devtools could not be resolved, using the Nuxt DevTools tab')
+    logger.verbose(
+      '@vitejs/devtools could not be resolved, using the Nuxt DevTools tab',
+    )
   }
   return false
 }
