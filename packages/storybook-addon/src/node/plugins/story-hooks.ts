@@ -1,13 +1,13 @@
 import type { Plugin } from 'vite'
-import { SCRIPT_FILE_RE, hasFileCall } from '../calls'
+import { SCRIPT_FILE_RE, hasFileCall } from '../mocks/calls'
 import {
   DEFAULT_STORY_HOOKS,
   allowNestedAwaits,
   hasStoryHook,
   keepStoryContext,
   wrapStoryHooks,
-} from '../story-hooks'
-import { cleanId } from './module-ids'
+} from '../mocks/story-hooks'
+import { cleanId } from '../mocks/module-ids'
 
 /**
  * Runs the hooks of the story files calling the mock functions in the context

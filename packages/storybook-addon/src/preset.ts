@@ -14,10 +14,10 @@ import {
   resolveMockedComponents,
   resolveMockedImports,
 } from './node/mocks/calls'
-import { mockComponentsPlugin } from './node/mocks/plugins/mock-components'
-import { mockImportsPlugin } from './node/mocks/plugins/mock-imports'
-import { storyFilesPlugin } from './node/mocks/plugins/story-files'
-import { storyHooksPlugins } from './node/mocks/plugins/story-hooks'
+import { mockComponentsPlugin } from './node/plugins/mock-components'
+import { mockImportsPlugin } from './node/plugins/mock-imports'
+import { storyFilesPlugin } from './node/plugins/story-files'
+import { storyHooksPlugins } from './node/plugins/story-hooks'
 import { readDisabledModules } from './node/module/disabled-modules'
 import { mergeViteConfig } from './node/vite-config'
 import type { StorybookConfig } from './types.d'

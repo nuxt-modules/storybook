@@ -1,4 +1,4 @@
-import { storyHooksPlugins } from '../packages/storybook-addon/src/node/mocks/plugins/story-hooks'
+import { storyHooksPlugins } from '../packages/storybook-addon/src/node/plugins/story-hooks'
 import {
   IN_STORY_CONTEXT,
   SPIES_RUNTIME,

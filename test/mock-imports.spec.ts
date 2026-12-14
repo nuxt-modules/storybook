@@ -5,7 +5,7 @@ import {
   MOCKED_IMPORTS_ID,
   SPY_MODULE_PREFIX,
   mockImportsPlugin,
-} from '../packages/storybook-addon/src/node/mocks/plugins/mock-imports'
+} from '../packages/storybook-addon/src/node/plugins/mock-imports'
 
 type ResolveId = (
   this: unknown,

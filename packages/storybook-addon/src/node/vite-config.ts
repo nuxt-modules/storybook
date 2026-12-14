@@ -5,13 +5,13 @@ import { mergeConfig } from 'vite'
 import type { Nuxt } from '@nuxt/schema'
 import type {
   EnvironmentOptions,
-  Plugin,
   PluginOption,
   UserConfig as ViteConfig,
 } from 'vite'
 import { browserIndex, servableDirs } from '../dirs'
 import { h3AliasPlugin } from './plugins/h3-alias'
 import { previewOptionsPlugin } from './plugins/preview-options'
+import { vueBundlerAliasPlugin } from './plugins/vue-bundler-alias'
 
 const PACKAGE_NAME_RE = /^@storybook-vue\/nuxt$/
 
@@ -150,14 +150,4 @@ function isPreviewPlugin(plugin: PluginOption): boolean {
     !HOST_ONLY_PLUGINS.has(plugin.name) &&
     !plugin.name.startsWith(NITRO_PLUGIN_PREFIX)
   )
-}
-
-// #1049 alias vue to absolute esm-bundler path
-function vueBundlerAliasPlugin(vueBundlerPath: string): Plugin {
-  return {
-    name: 'nuxt-storybook:vue-bundler-alias',
-    // Nuxt set it in vite config
-    enforce: 'post',
-    config: () => ({ resolve: { alias: { vue: vueBundlerPath } } }),
-  }
 }
