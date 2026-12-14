@@ -11,6 +11,7 @@ import plugins from '#build/plugins'
 import '#build/css'
 import { applyStoryMocks } from '../mocks/registry'
 import { blockRouterNavigation } from './navigation'
+import { DEFAULT_RUNTIME_CONFIG } from './runtime-config'
 import {
   bootStory,
   mountStory,
@@ -37,8 +38,6 @@ export const STORY_APP = Symbol(
 ) as InjectionKey<StoryApp>
 
 const DEFAULT_APP_ID = 'nuxt-app'
-
-const DEFAULT_RUNTIME_CONFIG = { app: { baseURL: '/' }, public: {} }
 
 const appIdMap = new WeakMap<HTMLElement, string>()
 
