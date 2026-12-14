@@ -1,7 +1,8 @@
 import { resolve } from 'pathe'
 import type { Nuxt } from '@nuxt/schema'
 import type { PluginOption, UserConfig as ViteConfig } from 'vite'
-import { servableDirs } from '../packages/storybook-addon/src/dirs'
+import { distDir, servableDirs } from '../packages/storybook-addon/src/dirs'
+import { h3AliasPlugin } from '../packages/storybook-addon/src/node/plugins/h3-alias'
 import { mergeViteConfig } from '../packages/storybook-addon/src/node/vite-config'
 
 function mockNuxt(): Nuxt {
@@ -98,6 +99,7 @@ describe(mergeViteConfig, () => {
         "vite:vue",
         "replace",
         "nuxt-storybook-preview-options",
+        "nuxt-storybook:h3-alias",
       ]
     `)
   })
@@ -180,5 +182,61 @@ describe(mergeViteConfig, () => {
 
     expect(merged.server?.cors).toBeUndefined()
     expect(merged.server?.fs?.allow).toEqual(['/workspace', ...servableDirs])
+  })
+})
+
+describe(h3AliasPlugin, () => {
+  it.each([
+    {
+      name: 'project code gets the project h3',
+      id: 'h3',
+      importer: '/project/.storybook/preview.ts',
+      redirected: true,
+    },
+    {
+      name: 'the addon runtime gets the project h3',
+      id: 'h3',
+      importer: resolve(distDir, 'runtime/endpoints/fetch.js'),
+      redirected: true,
+    },
+    {
+      name: "nuxt 4's nitro-server keeps nitropack's h3",
+      id: 'h3',
+      importer:
+        '/project/node_modules/.pnpm/@nuxt+nitro-server@4.7.1/node_modules/@nuxt/nitro-server/dist/h3.mjs',
+      redirected: false,
+    },
+    {
+      name: "nuxt 5's nitro keeps its own h3",
+      id: 'h3',
+      importer:
+        '/project/node_modules/.pnpm/nitro@3.0.0/node_modules/nitro/lib/h3.mjs',
+      redirected: false,
+    },
+    {
+      name: 'windows paths are matched too',
+      id: 'h3',
+      importer: 'C:\\project\\node_modules\\nitro\\lib\\h3.mjs',
+      redirected: false,
+    },
+    {
+      name: 'other ids are left alone',
+      id: 'h3-next',
+      importer: '/project/.storybook/preview.ts',
+      redirected: false,
+    },
+  ])('$name', async ({ id, importer, redirected }) => {
+    const plugin = h3AliasPlugin(mockNuxt())
+    const resolveId = plugin.resolveId as (
+      this: unknown,
+      id: string,
+      importer: string,
+      options: object,
+    ) => Promise<{ id: string } | undefined> | undefined
+    const context = { resolve: async (path: string) => ({ id: path }) }
+
+    const resolved = await resolveId.call(context, id, importer, {})
+
+    expect(resolved?.id.endsWith('/node_modules/h3') ?? false).toBe(redirected)
   })
 })
