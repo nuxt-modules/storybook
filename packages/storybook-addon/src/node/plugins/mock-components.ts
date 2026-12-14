@@ -1,9 +1,9 @@
 import { genExport, genImport, genString } from 'knitwork'
 import { resolve } from 'pathe'
 import type { Plugin } from 'vite'
-import { runtimeDir } from '../../../dirs'
-import type { MockedComponent } from '../calls'
-import { cleanId, stemsOf } from './module-ids'
+import { runtimeDir } from '../../dirs'
+import type { MockedComponent } from '../mocks/calls'
+import { cleanId, stemsOf } from '../mocks/module-ids'
 
 // The original id goes in the query: an id ending in `.vue` would be taken
 // For a single-file component by the Vue plugin

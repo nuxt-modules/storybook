@@ -4,7 +4,7 @@ import type { MockedComponent } from '../packages/storybook-addon/src/node/mocks
 import {
   COMPONENT_MODULE_PREFIX,
   mockComponentsPlugin,
-} from '../packages/storybook-addon/src/node/mocks/plugins/mock-components'
+} from '../packages/storybook-addon/src/node/plugins/mock-components'
 
 type ResolveId = (
   this: unknown,

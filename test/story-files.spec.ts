@@ -1,5 +1,5 @@
 import { FILE_CALLS_RUNTIME } from '../packages/storybook-addon/src/node/mocks/calls'
-import { storyFilesPlugin } from '../packages/storybook-addon/src/node/mocks/plugins/story-files'
+import { storyFilesPlugin } from '../packages/storybook-addon/src/node/plugins/story-files'
 
 type Transform = (
   this: unknown,

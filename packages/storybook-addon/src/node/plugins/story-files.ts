@@ -4,9 +4,9 @@ import {
   hasFileCall,
   injectStoryFile,
   storyImportPath,
-} from '../calls'
-import type { ComponentResolver } from '../calls'
-import { cleanId } from './module-ids'
+} from '../mocks/calls'
+import type { ComponentResolver } from '../mocks/calls'
+import { cleanId } from '../mocks/module-ids'
 
 /** Tells the mock and endpoint calls of a story file which file and story they are in. */
 export function storyFilesPlugin(resolveComponent?: ComponentResolver): Plugin {

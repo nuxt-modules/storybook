@@ -8,9 +8,9 @@ import {
 import { resolve } from 'pathe'
 import { filterQuery, withQuery } from 'ufo'
 import type { Plugin } from 'vite'
-import { runtimeDir } from '../../../dirs'
-import type { MockedComponent, MockedImport } from '../calls'
-import { cleanId, stemsOf } from './module-ids'
+import { runtimeDir } from '../../dirs'
+import type { MockedComponent, MockedImport } from '../mocks/calls'
+import { cleanId, stemsOf } from '../mocks/module-ids'
 
 export const MOCKED_IMPORTS_ID = 'virtual:nuxt-storybook/mocked-imports'
 export const SPY_MODULE_PREFIX = '\0nuxt-storybook-spy:'
