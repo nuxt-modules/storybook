@@ -1,5 +1,6 @@
 // Must be first
 import './runtime/app/fetch'
+import './runtime/app/runtime-config'
 // ---
 import './runtime/endpoints/fetch'
 import { setup } from '@storybook/vue3-vite'
