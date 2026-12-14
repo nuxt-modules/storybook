@@ -50,8 +50,18 @@ async function extendViteConfig(nuxt: StubNuxt, isClient: boolean) {
   return config.plugins
 }
 
-function pluginName(plugin: PluginOption) {
-  return plugin && 'name' in plugin ? plugin.name : plugin
+function describePlugins(plugins: PluginOption[]): unknown[] {
+  return plugins.flat(Infinity as 1).map((plugin) =>
+    plugin && typeof plugin === 'object' && 'name' in plugin
+      ? {
+          configureServerOrder:
+            typeof plugin.configureServer === 'object'
+              ? plugin.configureServer.order
+              : undefined,
+          name: plugin.name,
+        }
+      : plugin,
+  )
 }
 
 describe('storybook module setup', () => {
@@ -61,9 +71,12 @@ describe('storybook module setup', () => {
 
     expect(await extendViteConfig(nuxt, false)).toStrictEqual([])
     const plugins = await extendViteConfig(nuxt, true)
-    expect(plugins.map(pluginName)).toMatchInlineSnapshot(`
+    expect(describePlugins(plugins)).toMatchInlineSnapshot(`
       [
-        "storybook:vite-plugin",
+        {
+          "configureServerOrder": "pre",
+          "name": "storybook:vite-plugin",
+        },
       ]
     `)
   })

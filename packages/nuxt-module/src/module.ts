@@ -130,12 +130,10 @@ export default defineNuxtModule<ModuleOptions>({
  * Storybook's middleware has to be registered before it.
  */
 function withPreConfigureServer(plugin: PluginOption): PluginOption {
-  if (
-    !plugin ||
-    Array.isArray(plugin) ||
-    plugin instanceof Promise ||
-    !plugin.configureServer
-  ) {
+  if (Array.isArray(plugin)) {
+    return plugin.map(withPreConfigureServer)
+  }
+  if (!plugin || plugin instanceof Promise || !plugin.configureServer) {
     return plugin
   }
   const hook = plugin.configureServer
