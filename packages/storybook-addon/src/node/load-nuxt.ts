@@ -57,6 +57,19 @@ export async function loadNuxtViteConfig(
   nuxt.hook('modules:before', () =>
     removeDisabledModules(nuxt, disabledModules),
   )
+  nuxt.hook('module:before', (module) => {
+    const ids = [module.name, module.meta?.name, module.meta?.configKey].filter(
+      (id): id is string => !!id,
+    )
+    if (
+      module.meta?.storybook === false ||
+      ids.some((id) => disabledModules.includes(id))
+    ) {
+      if (module.meta) {
+        module.meta.disabled = true
+      }
+    }
+  })
 
   let unimport: Unimport | undefined
   nuxt.hook('imports:context', (context) => {
