@@ -4,6 +4,9 @@ import { loadNuxtViteConfig } from '../packages/storybook-addon/src/node/load-nu
 const FETCH_TEMPLATE_ID_RE = /[/\\]fetch(?:\.client)?\.mjs$/
 
 const playgroundDir = fileURLToPath(new URL('../playground', import.meta.url))
+const disabledModulesFixtureDir = fileURLToPath(
+  new URL('./fixtures/disabled-modules', import.meta.url),
+)
 
 describe('loadNuxtViteConfig (standalone)', () => {
   it(
@@ -42,6 +45,37 @@ describe('loadNuxtViteConfig (standalone)', () => {
       expect(installed).not.toContain('@nuxt/test-utils')
       expect(nuxt.options.modules).not.toContain('@nuxtjs/i18n')
       expect(nuxt.options.modules).not.toContain('@nuxt/test-utils/module')
+    },
+  )
+
+  it(
+    'disables modules installed by other modules',
+    { timeout: 120_000 },
+    async () => {
+      const { nuxt } = await loadNuxtViteConfig(
+        disabledModulesFixtureDir,
+        false,
+        ['storybook-disabled-name', 'storybookDisabledConfigKey'],
+      )
+
+      expect(nuxt.options.runtimeConfig.parent).toBe(true)
+      expect(nuxt.options.runtimeConfig).not.toHaveProperty('disabledByMeta')
+      expect(nuxt.options.runtimeConfig).not.toHaveProperty('disabledByName')
+      expect(nuxt.options.runtimeConfig).not.toHaveProperty(
+        'disabledByConfigKey',
+      )
+
+      // oxlint-disable-next-line eslint/no-underscore-dangle - Nuxt's own name for the installed modules
+      const installed = nuxt.options._installedModules
+      for (const name of [
+        'storybook-disabled-meta',
+        'storybook-disabled-name',
+        'storybook-disabled-config-key-module',
+      ]) {
+        expect(
+          installed.find(({ meta }) => meta?.name === name)?.meta?.disabled,
+        ).toBe(true)
+      }
     },
   )
 
