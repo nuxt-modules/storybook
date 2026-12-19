@@ -57,6 +57,7 @@ catalogs:
     nuxt: npm:nuxt-nightly@5.0.0-2612020132-5616c73
 
 overrides:
+  '@nuxt/content>minimark': 'catalog:docs'
   '@nuxtjs/storybook': workspace:*
   '@storybook-vue/nuxt': workspace:*
 
