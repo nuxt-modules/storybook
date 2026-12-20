@@ -1,5 +1,6 @@
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { normalize, resolve } from 'pathe'
+import { join, normalize, resolve } from 'pathe'
 import { viteFinal as vueViteFinal } from '@storybook/vue3-vite/preset'
 import { mergeConfig } from 'vite'
 import type { ImportParser } from 'storybook/internal/core-server'
@@ -47,8 +48,39 @@ export const previewAnnotations: PresetProperty<'previewAnnotations'> = (
   entry = [],
 ) => [...entry, PREVIEW_ENTRY]
 
-// load nuxt before the import parser
-let loadedNuxt: ReturnType<typeof loadNuxtViteConfig> | undefined
+export const staticDirs: PresetProperty<'staticDirs'> = async (
+  entries = [],
+  options,
+) => {
+  const { publicDirs } = await loadNuxt(options)
+  const otherDirs = entries.filter(
+    (dir) =>
+      typeof dir === 'string' ||
+      !publicDirs.some(
+        ({ from, to }) => from === normalize(dir.from) && to === dir.to,
+      ),
+  )
+
+  return options.configType === 'PRODUCTION'
+    ? [...[...publicDirs].reverse(), ...otherDirs]
+    : [...otherDirs, ...publicDirs]
+}
+
+export const favicon = async (
+  value: string | undefined,
+  options: Options,
+): Promise<string | undefined> => {
+  const { publicDirs } = await loadNuxt(options)
+  return (
+    publicDirs
+      .filter(({ to }) => to === '/')
+      .flatMap(({ from }) => [
+        join(from, 'favicon.svg'),
+        join(from, 'favicon.ico'),
+      ])
+      .find((file) => existsSync(file)) ?? value
+  )
+}
 
 /** Merges the Nuxt app's Vite config into the one @storybook/vue3-vite built. */
 export const viteFinal: StorybookConfig['viteFinal'] = async (
@@ -56,13 +88,8 @@ export const viteFinal: StorybookConfig['viteFinal'] = async (
   options,
 ) => {
   const storybookViteConfig = await vueViteFinal(config, options)
-  loadedNuxt = loadNuxtViteConfig(
-    storybookViteConfig.root,
-    options.configType === 'DEVELOPMENT',
-    await readDisabledModules(options),
-  )
   const { components, imports, nuxt, serverComponentRuntime, viteConfig } =
-    await loadedNuxt
+    await loadNuxt(options)
   const finalViteConfig = await mergeViteConfig(
     storybookViteConfig,
     viteConfig,
@@ -100,16 +127,30 @@ export const experimental_importParsers = async (
   parsers: ImportParser[],
   options: Options,
 ): Promise<ImportParser[]> => {
-  const { components, unimport } = await (loadedNuxt ??
-    loadNuxtViteConfig(
-      resolve(options.configDir, '..'),
-      options.configType === 'DEVELOPMENT',
-      await readDisabledModules(options),
-    ))
+  const { components, unimport } = await loadNuxt(options)
   return nuxtImportParsers(parsers, components, unimport)
 }
 
+const loadedNuxts = new WeakMap<object, ReturnType<typeof loadNuxtViteConfig>>()
+
 type Options = Parameters<NonNullable<StorybookConfig['viteFinal']>>[1]
+
+function loadNuxt(options: Options): ReturnType<typeof loadNuxtViteConfig> {
+  const key = options.presetsList ?? options
+  let loaded = loadedNuxts.get(key)
+  if (!loaded) {
+    // Stored before any await so concurrent preset calls share the load
+    loaded = readDisabledModules(options).then((disabledModules) =>
+      loadNuxtViteConfig(
+        resolve(options.configDir, '..'),
+        options.configType === 'DEVELOPMENT',
+        disabledModules,
+      ),
+    )
+    loadedNuxts.set(key, loaded)
+  }
+  return loaded
+}
 
 function storyHooks(options: Options): Promise<string[] | undefined> {
   return readNamesOption(options, 'storyHooks', 'annotation names')
