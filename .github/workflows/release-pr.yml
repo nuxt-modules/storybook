@@ -1,0 +1,76 @@
+name: Release PR
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+# Remove default permissions of GITHUB_TOKEN for security
+# https://docs.github.com/en/actions/using-jobs/assigning-permissions-to-jobs
+permissions: {}
+
+jobs:
+  release-pr:
+    name: Release PR
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' && github.repository_owner == 'nuxt-modules' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: release-pr
+      cancel-in-progress: false
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Prepare release
+        id: release
+        run: node .github/scripts/release-pr.ts
+
+      # The head branch lives in this repository, so only people with write access can change the PR
+      - name: Open or update release PR
+        if: ${{ steps.release.outputs.mode == 'pr' }}
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: release/next
+          title: 'chore: v${{ steps.release.outputs.version }}'
+          commit-message: 'chore: v${{ steps.release.outputs.version }}'
+          body-path: ${{ steps.release.outputs.body }}
+          add-paths: |
+            CHANGELOG.md
+            packages/*/package.json
+
+  tag:
+    name: Tag release
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.head.ref == 'release/next' && github.event.pull_request.head.repo.full_name == github.repository && github.repository_owner == 'nuxt-modules' }}
+    permissions:
+      contents: write
+      actions: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Tag and start the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./packages/nuxt-module/package.json').version")
+          # No-op when the tag already points at this commit, so the job can be re-run
+          git push origin "HEAD:refs/tags/v$VERSION"
+          # Tags pushed with GITHUB_TOKEN do not trigger workflows, so start the release explicitly
+          gh workflow run release.yml --ref "v$VERSION"

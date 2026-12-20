@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 # Remove default permissions of GITHUB_TOKEN for security
 # https://docs.github.com/en/actions/using-jobs/assigning-permissions-to-jobs
@@ -19,7 +20,7 @@ jobs:
       contents: write
       id-token: write
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.repository_owner == 'nuxt-modules' }}
+    if: ${{ github.ref_type == 'tag' && github.repository_owner == 'nuxt-modules' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,7 +38,7 @@ jobs:
 
       - name: Publish packages
         run: |
-          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta) ]]; then
+          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta|rc) ]]; then
             DIST_TAG=next
           else
             DIST_TAG=latest
@@ -45,6 +46,16 @@ jobs:
           pnpm publish --recursive --access public --no-git-checks --provenance --tag "$DIST_TAG"
 
       - name: Create GitHub Release
-        run: pnpm release-notes
+        run: |
+          awk -v heading="## $GITHUB_REF_NAME" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            echo "::error::CHANGELOG.md has no $GITHUB_REF_NAME section, create the GitHub release by hand"
+            exit 1
+          fi
+          PRERELEASE=false
+          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta|rc) ]]; then
+            PRERELEASE=true
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" --prerelease="$PRERELEASE"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
