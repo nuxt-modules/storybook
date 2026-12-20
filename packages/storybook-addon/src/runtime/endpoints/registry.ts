@@ -122,7 +122,7 @@ export function createEndpointFetch(
   return async (input, init) => {
     const keys = requestKeys(input)
     const scoped = registries(input, init)
-    // unregistered same-origin urls reach the dev Server instead of a 404, as Storybook has no Nitro
+    // unregistered urls reach the network: the Nuxt server routes with the `server` option, else a 404
     if (!scoped.some((registry) => keys.some((key) => registry.has(key)))) {
       return baseFetch(input, init)
     }

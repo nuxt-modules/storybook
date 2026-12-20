@@ -157,3 +157,44 @@ test('skips the Nuxt plugins with env.storybook set to false', async ({
   await expect(page.getByTestId('env-no-storybook')).toHaveText('skipped')
   await expect(page.locator('#error-message')).toBeEmpty()
 })
+
+test('answers the Nuxt server routes that no endpoint mocks', async ({
+  page,
+}) => {
+  await page.goto(
+    'http://localhost:6006/iframe.html?viewMode=story&id=nuxt-server-users--from-server',
+  )
+  await page.locator('#storybook-root').waitFor()
+  await page.locator('.sb-preparing-story').waitFor({ state: 'hidden' })
+
+  await expect(page.getByRole('listitem')).toHaveText(['nuxt', 'storybook'], {
+    timeout: 30_000,
+  })
+  await expect(page.locator('#error-message')).toBeEmpty()
+})
+
+test('answers the images of @nuxt/image with IPX', async ({ page }) => {
+  await page.goto(
+    'http://localhost:6006/iframe.html?viewMode=story&id=nuxt-server-image--from-ipx',
+  )
+  await page.locator('#storybook-root').waitFor()
+
+  await expect
+    .poll(
+      () =>
+        page
+          .locator('#storybook-root img')
+          .evaluateAll((images) =>
+            (images as HTMLImageElement[]).map(
+              (image) => image.naturalWidth > 0,
+            ),
+          ),
+      { timeout: 30_000 },
+    )
+    .toStrictEqual([true, true])
+  const response = await page.request.get(
+    'http://localhost:6006/_ipx/w_48&f_webp/landscape.jpg',
+  )
+  expect(response.headers()['content-type']).toBe('image/webp')
+  expect((await response.body()).subarray(8, 12).toString()).toBe('WEBP')
+})

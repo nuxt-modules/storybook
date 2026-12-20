@@ -13,6 +13,7 @@ export default defineNuxtConfig({
     // Module is loaded through jiti's TS transform. Needs `pnpm build` first.
     '@nuxtjs/storybook',
     '@nuxt/test-utils/module',
+    '@nuxt/image',
     '@nuxtjs/i18n',
     defineNuxtModule({
       meta: { storybook: false },

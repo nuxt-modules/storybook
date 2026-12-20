@@ -2,6 +2,8 @@ declare module 'virtual:nuxt-storybook/options' {
   import type { RuntimeConfig } from '@nuxt/schema'
 
   export const runtimeConfig: Pick<RuntimeConfig, 'app' | 'public'>
+  /** The prerendered server routes of a static Storybook, built with the `server` option. */
+  export const serverRoutesManifest: string | undefined
 }
 
 declare module '#build/plugins' {

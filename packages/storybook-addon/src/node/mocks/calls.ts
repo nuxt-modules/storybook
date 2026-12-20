@@ -4,6 +4,7 @@ import MagicString from 'magic-string'
 import { Visitor, parseSync } from 'oxc-parser'
 import { dirname, normalize, relative, resolve } from 'pathe'
 import { resolveAlias } from 'pathe/utils'
+import { glob } from 'tinyglobby'
 import type { Component } from '@nuxt/schema'
 import type { SourceMap } from 'magic-string'
 import type { CallExpression, Expression, Program, Statement } from 'oxc-parser'
@@ -337,7 +338,6 @@ function uniqueNames(calls: MockCall[], kind: MockKind): string[] {
 }
 
 async function listStoryFiles(options: ViteFinalOptions): Promise<string[]> {
-  const { resolveFiles } = await import('@nuxt/kit')
   const { configDir } = options
   const entries = await options.presets.apply<StoriesEntry[]>(
     'stories',
@@ -348,19 +348,28 @@ async function listStoryFiles(options: ViteFinalOptions): Promise<string[]> {
     entries.map(async (entry) => {
       if (typeof entry !== 'string') {
         const directory = resolve(configDir, entry.directory)
-        return resolveFiles(directory, entry.files ?? DEFAULT_STORY_FILES)
+        return globFiles(directory, entry.files ?? DEFAULT_STORY_FILES)
       }
       // A plain directory, like `../src`, means its default story files
       const directory = resolve(configDir, entry)
       return (await isDirectory(directory))
-        ? resolveFiles(directory, DEFAULT_STORY_FILES)
-        : resolveFiles(configDir, entry)
+        ? globFiles(directory, DEFAULT_STORY_FILES)
+        : globFiles(configDir, entry)
     }),
   )
   return files
     .flat()
     .filter((file) => SCRIPT_FILE_RE.test(file))
     .map((file) => normalize(file))
+}
+
+// Not with the `resolveFiles` of Kit: a Nuxt kept running applies its ignore patterns, story files included
+function globFiles(cwd: string, pattern: string): Promise<string[]> {
+  return glob(pattern, {
+    absolute: true,
+    cwd,
+    ignore: ['**/node_modules/**'],
+  }).then((files) => files.toSorted())
 }
 
 function isDirectory(path: string): Promise<boolean> {

@@ -9,13 +9,18 @@ import type {
   UserConfig as ViteConfig,
 } from 'vite'
 import { browserIndex, servableDirs } from '../dirs'
+import { NUXT_DEV_SERVER_PLUGIN } from './load-nuxt'
 import { h3AliasPlugin } from './plugins/h3-alias'
 import { previewOptionsPlugin } from './plugins/preview-options'
 import { vueBundlerAliasPlugin } from './plugins/vue-bundler-alias'
 
 const PACKAGE_NAME_RE = /^@storybook-vue\/nuxt$/
 
-const HOST_ONLY_PLUGINS = new Set(['nuxt:dev-server', 'nuxt:vite-node-server'])
+const HOST_ONLY_PLUGINS = new Set([
+  'nuxt:dev-server',
+  'nuxt:vite-node-server',
+  NUXT_DEV_SERVER_PLUGIN,
+])
 
 // Nuxt 5 adds Nitro's Vite plugins: they mock the Vue compiler and retarget the client build
 const NITRO_PLUGIN_PREFIX = 'nitro:'
@@ -24,6 +29,7 @@ export async function mergeViteConfig(
   storybookConfig: ViteConfig,
   nuxtConfig: ViteConfig,
   nuxt: Nuxt,
+  serverRoutesManifest?: string,
 ): Promise<ViteConfig> {
   const extendedConfig: ViteConfig = mergeConfig(
     {
@@ -80,6 +86,7 @@ export async function mergeViteConfig(
           app: nuxt.options.runtimeConfig.app,
           public: nuxt.options.runtimeConfig.public,
         },
+        serverRoutesManifest,
       }).vite(),
       ...(vueBundlerPath ? [vueBundlerAliasPlugin(vueBundlerPath)] : []),
       h3AliasPlugin(nuxt),

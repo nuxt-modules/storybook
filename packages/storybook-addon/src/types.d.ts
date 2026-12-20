@@ -31,6 +31,17 @@ export interface FrameworkOptions extends FrameworkOptionsVue {
   disabledModules?: string[]
 
   /**
+   * Answers the requests of the stories to the server routes of the Nuxt app, such as
+   * `server/api` handlers or the `/_ipx` images of `@nuxt/image`, with its Nitro server.
+   * In `storybook dev`, the Nuxt dev server runs along Storybook; `storybook build` prerenders the
+   * routes the stories request. Endpoints registered with `registerEndpoint` still answer first.
+   *
+   * @default true
+   * @remarks `false` turns it off: no Nuxt dev server, no prerender.
+   */
+  server?: boolean | ServerOptions
+
+  /**
    * The annotations of a story or a meta running story code, in the story
    * files calling a mock function. They run in the context of their story,
    * so the spies they use and the mocks they register are the ones of their story.
@@ -38,6 +49,26 @@ export interface FrameworkOptions extends FrameworkOptionsVue {
    * @default ['afterEach', 'beforeEach', 'loaders', 'play']
    */
   storyHooks?: string[]
+}
+
+export interface ServerOptions {
+  /**
+   * Prerenders the server routes the stories request into the static Storybook, in `storybook build`.
+   * The built stories run in Chromium with Playwright, where the server routes are not answered yet:
+   * the routes the stories request only after such a response, along with any other, go in `routes`.
+   * Left out, the build skips it when Chromium is missing; set here or with `server: true`, a missing
+   * Chromium fails the build.
+   *
+   * @default true
+   * @remarks `false` builds the static Storybook without its server routes, and without Playwright.
+   */
+  prerender?: boolean | { routes?: string[] }
+
+  /**
+   * Route patterns, relative to the app base URL, forwarded to the Nuxt server, in place of the
+   * routes of its server handlers. They follow the Nitro syntax, such as `/api/users/:id` or `/_ipx/**`.
+   */
+  routes?: string[]
 }
 
 interface StorybookConfigFramework {

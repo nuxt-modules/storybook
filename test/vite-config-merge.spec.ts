@@ -79,6 +79,7 @@ describe(mergeViteConfig, () => {
     const nuxtConfig: ViteConfig = {
       plugins: [
         { name: 'nuxt:dev-server' },
+        { name: 'nuxt-storybook:nuxt-dev-server' },
         { name: 'nuxt:nitro:config' },
         [
           { name: 'nitro:env' },
@@ -166,7 +167,40 @@ describe(mergeViteConfig, () => {
         : undefined
 
     expect(code).toMatchInlineSnapshot(
-      `"export const runtimeConfig = {"app":{},"public":{"apiBase":"/api"}}"`,
+      `
+      "export const runtimeConfig = {"app":{},"public":{"apiBase":"/api"}}
+      export const serverRoutesManifest = undefined"
+    `,
+    )
+  })
+
+  it('names the manifest of the prerendered server routes to a static preview only', async () => {
+    const optionsOf = async (manifest?: string) => {
+      const merged = await mergeViteConfig(
+        {},
+        appConfig(),
+        mockNuxt(),
+        manifest,
+      )
+      const plugin = merged.plugins?.find(
+        (plugin) =>
+          plugin &&
+          'name' in plugin &&
+          plugin.name === 'nuxt-storybook-preview-options',
+      )
+      const load = plugin && 'load' in plugin ? plugin.load : undefined
+      const code =
+        typeof load === 'function'
+          ? await load.call({}, 'virtual:nuxt-storybook/options')
+          : undefined
+      return typeof code === 'string' ? code : ''
+    }
+
+    expect(await optionsOf()).toContain(
+      'export const serverRoutesManifest = undefined',
+    )
+    expect(await optionsOf('nuxt-server-routes.json')).toContain(
+      'export const serverRoutesManifest = "nuxt-server-routes.json"',
     )
   })
 

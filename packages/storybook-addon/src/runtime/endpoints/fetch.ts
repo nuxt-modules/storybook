@@ -4,13 +4,16 @@ import type { EndpointApp } from './registry'
 import { REQUEST_APP, createEndpointFetch, requestRegistries } from './registry'
 import { storyOf } from '../app/nuxt-app'
 import { isStoryContextAmbiguous, resolveStoryNuxtApp } from '../story/context'
+import { serverRoutesManifest } from 'virtual:nuxt-storybook/options'
 
 type AppRequestInit = RequestInit & { [REQUEST_APP]?: NuxtApp }
 
 let endpointApp: Promise<EndpointApp> | undefined
 
+const networkFetch = globalThis.fetch.bind(globalThis)
+
 globalThis.fetch = createEndpointFetch(
-  globalThis.fetch.bind(globalThis),
+  serverRoutesManifest ? prerenderedFetch(serverRoutesManifest) : networkFetch,
   () => (endpointApp ??= import('h3').then(createEndpointApp)),
   (input, init?: AppRequestInit) =>
     requestRegistries(input, (call) =>
@@ -26,3 +29,11 @@ globalThis.$fetch = globalThis.$fetch.create({
     }
   },
 })
+
+// A static Storybook answers the fetch of its prerendered server routes from the manifest next to the preview, on a subpath too
+function prerenderedFetch(manifest: string): typeof fetch {
+  const fetchRoute = import('./prerendered').then(({ withPrerenderedRoutes }) =>
+    withPrerenderedRoutes(networkFetch, new URL(manifest, document.baseURI)),
+  )
+  return async (input, init) => (await fetchRoute)(input, init)
+}

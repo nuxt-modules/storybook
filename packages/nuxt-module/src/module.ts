@@ -60,7 +60,8 @@ export default defineNuxtModule<ModuleOptions>({
         // Not compatible with webpack
         webpack: false,
       },
-      nuxt: '^4.0.0 || ^5.0.0',
+      // Pre-releases such as 5.0.0-alpha.0 too
+      nuxt: '^4.0.0-0 || ^5.0.0-0',
     },
     configKey: 'storybook',
     name: '@nuxtjs/storybook',

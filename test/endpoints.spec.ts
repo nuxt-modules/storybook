@@ -4,6 +4,7 @@ import type { NuxtApp } from '#app/nuxt'
 import * as h3v1 from 'h3'
 import * as h3v2 from 'h3-next'
 import { createEndpointApp } from '../packages/storybook-addon/src/runtime/endpoints/app'
+import { withPrerenderedRoutes } from '../packages/storybook-addon/src/runtime/endpoints/prerendered'
 import type { H3Module } from '../packages/storybook-addon/src/runtime/endpoints/app'
 import {
   REQUEST_APP,
@@ -136,6 +137,43 @@ describe.each<[number, H3Module]>([
 
     await expect(response.text()).resolves.toBe('from the network')
     expect(baseFetch).toHaveBeenCalledWith('/api/other', undefined)
+  })
+
+  // The network reaches the Nuxt server routes, with the `server` option
+  it('answers a mocked url before the server route, which answers it once unregistered', async () => {
+    let unregister = () => {}
+    runStory('a', (context) => {
+      unregister = registerEndpoint(context, '/api/users', () => ['Ada'])
+    })
+
+    const mocked = await endpointFetch('/api/users')
+    await expect(mocked.json()).resolves.toStrictEqual(['Ada'])
+    expect(baseFetch).not.toHaveBeenCalled()
+
+    unregister()
+    const served = await endpointFetch('/api/users')
+    await expect(served.text()).resolves.toBe('from the network')
+    expect(baseFetch).toHaveBeenCalledWith('/api/users', undefined)
+  })
+
+  it('answers a mocked url before its prerendered file, in a static Storybook', async () => {
+    const staticFetch = createEndpointFetch(
+      withPrerenderedRoutes(
+        baseFetch,
+        new URL('http://localhost/nuxt-server-routes.json'),
+      ),
+      async () => createEndpointApp(h3),
+      appRegistries,
+    )
+    runStory('a', (context) =>
+      registerEndpoint(context, '/api/users', () => ['Ada']),
+    )
+
+    const response = await staticFetch('/api/users')
+
+    await expect(response.json()).resolves.toStrictEqual(['Ada'])
+    // Neither the manifest nor the file
+    expect(baseFetch).not.toHaveBeenCalled()
   })
 
   it('answers a registered url of another origin', async () => {
