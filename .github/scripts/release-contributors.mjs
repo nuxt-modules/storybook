@@ -7,6 +7,8 @@ import { parseArgs } from 'node:util'
 
 const CHANGELOG = new URL('../../CHANGELOG.md', import.meta.url)
 const CONTRIBUTORS_HEADING = '### ❤️ Contributors'
+const CONTRIBUTORS_SECTION =
+  /^### ❤️ Contributors\r?$[\s\S]*?(?=^#{1,3} |<\/?details\b|(?![\s\S]))/gm
 const BOT_NAME = /\b(?:renovate|dependabot|github-actions)\b/i
 const PAGE_SIZE = 100
 
@@ -94,7 +96,7 @@ export function insertIntoChangelog(changelog, section) {
   const end = second?.index ?? changelog.length
   const newline = changelog.includes('\r\n') ? '\r\n' : '\n'
   const entry = appendContributors(
-    changelog.slice(first.index, end),
+    changelog.slice(first.index, end).replace(CONTRIBUTORS_SECTION, ''),
     section,
     newline,
   )
@@ -120,13 +122,21 @@ export function insertIntoPullRequestBody(body, section) {
   const start =
     delimiters.length > 1 ? delimiters[0].index + delimiters[0][0].length : 0
   const newline = body.includes('\r\n') ? '\r\n' : '\n'
-  const notes = appendContributors(
-    body.slice(start, last.index),
-    section,
-    newline,
-  )
+  const notes = body
+    .slice(start, last.index)
+    .replace(CONTRIBUTORS_SECTION, '')
+    .trimEnd()
+  const closingDetails = notes.lastIndexOf('</details>')
+  const end = closingDetails === -1 ? notes.length : closingDetails
+  const updatedNotes = appendContributors(notes.slice(0, end), section, newline)
+  const tail = notes.slice(end)
   return (
-    body.slice(0, start) + notes + newline + newline + body.slice(last.index)
+    body.slice(0, start) +
+    updatedNotes +
+    (tail ? newline + tail : '') +
+    newline +
+    newline +
+    body.slice(last.index)
   )
 }
 
@@ -137,12 +147,8 @@ export function insertIntoPullRequestBody(body, section) {
  * @returns {string}
  */
 function appendContributors(content, section, newline) {
-  const withoutContributors = content.replace(
-    /^### ❤️ Contributors\r?$[\s\S]*?(?=^#{1,3} |(?![\s\S]))/m,
-    '',
-  )
   return (
-    withoutContributors.trimEnd() +
+    content.trimEnd() +
     newline +
     newline +
     section.trim().replace(/\r?\n/g, newline)

@@ -4,6 +4,7 @@
   "include-component-in-tag": false,
   "include-v-in-tag": true,
   "pull-request-title-pattern": "chore: release v${version}",
+  "group-pull-request-title-pattern": "chore: release v${version}",
   "changelog-sections": [
     { "type": "feat", "section": "🚀 Enhancements" },
     { "type": "perf", "section": "🔥 Performance" },
