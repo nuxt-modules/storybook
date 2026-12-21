@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "pull-request-title-pattern": "chore: release v${version}",
+  "group-pull-request-title-pattern": "chore: release v${version}",
+  "changelog-sections": [
+    { "type": "feat", "section": "🚀 Enhancements" },
+    { "type": "perf", "section": "🔥 Performance" },
+    { "type": "fix", "section": "🩹 Fixes" },
+    { "type": "refactor", "section": "💅 Refactors" },
+    { "type": "docs", "section": "📖 Documentation" },
+    { "type": "build", "section": "📦 Build" },
+    { "type": "chore", "section": "🏡 Chore" },
+    { "type": "test", "section": "✅ Tests" },
+    { "type": "ci", "section": "🤖 CI" },
+    { "type": "revert", "section": "⏪ Reverts" }
+  ],
+  "packages": {
+    ".": {
+      "package-name": "nuxt-storybook",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "packages/nuxt-module/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "packages/storybook-addon/package.json",
+          "jsonpath": "$.version"
+        }
+      ]
+    }
+  }
+}

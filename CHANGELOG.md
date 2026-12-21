@@ -1,5 +1,235 @@
 # Changelog
 
+## [11.0.1](https://github.com/nuxt-modules/storybook/compare/v11.0.0...v11.0.1) (2026-12-14)
+
+
+### 🩹 Fixes
+
+* **addon:** set global __NUXT__ config before story files are imported ([#1228](https://github.com/nuxt-modules/storybook/issues/1228)) ([a0fbe6c](https://github.com/nuxt-modules/storybook/commit/a0fbe6c271b84b442929d8e7f0f0a7e85093dbb6))
+* only redirect `h3` to the project's h3 for project code and the addon ([#1225](https://github.com/nuxt-modules/storybook/issues/1225)) ([1ce53fb](https://github.com/nuxt-modules/storybook/commit/1ce53fb4c9dff015ebcb4b9046f68391084d3498))
+* **module:** use vite devtools dock when possible ([#1227](https://github.com/nuxt-modules/storybook/issues/1227)) ([9edced4](https://github.com/nuxt-modules/storybook/commit/9edced4ce3b8b2993bbae305a56c9a0e193640b5))
+
+
+### 📖 Documentation
+
+* replace nuxi with nuxt and scaffold e2e with create-nuxt ([#1058](https://github.com/nuxt-modules/storybook/issues/1058)) ([d718c1e](https://github.com/nuxt-modules/storybook/commit/d718c1e0bee5468b95016a3ffc9406b65b1a5dcf))
+
+### ❤️ Contributors
+
+* Tobias Diez ([@tobiasdiez](https://github.com/tobiasdiez))
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
+## [11.0.0](https://github.com/nuxt-modules/storybook/compare/v11.0.0-alpha.2...v11.0.0) (2026-12-06)
+
+
+### 🚀 Enhancements
+
+* re-export the mocks from the module ([#1215](https://github.com/nuxt-modules/storybook/issues/1215)) ([bd970ea](https://github.com/nuxt-modules/storybook/commit/bd970ea1c714e53f45bfa28ca7b239021daa294d))
+* **addon:** allow to disable specific modules ([#1216](https://github.com/nuxt-modules/storybook/issues/1216)) ([b5c964a](https://github.com/nuxt-modules/storybook/commit/b5c964a95aa815803c920b148a39b025311fc321))
+
+
+### 🩹 Fixes
+
+* **addon:** replace nuxt's `#build/fetch` template to support nuxt 4.7 ([#1202](https://github.com/nuxt-modules/storybook/issues/1202)) ([15912ec](https://github.com/nuxt-modules/storybook/commit/15912ecaea79baea63b75a0b849f183d7ea3a655))
+* support Nuxt 5 in storybook build and embedded mode ([#1203](https://github.com/nuxt-modules/storybook/issues/1203)) ([1e785d4](https://github.com/nuxt-modules/storybook/commit/1e785d4fdf5aa46cc994f62815eeca6cd4d889a5))
+* expose only app and public runtime config to preview ([#1219](https://github.com/nuxt-modules/storybook/issues/1219)) ([49a8322](https://github.com/nuxt-modules/storybook/commit/49a832258d2496d8ec673e10abc5640cdaa699fa))
+* remove cores and allow only servable dirs ([#1221](https://github.com/nuxt-modules/storybook/issues/1221)) ([5a2d633](https://github.com/nuxt-modules/storybook/commit/5a2d6330b7e9fce91257fc794a796116779c8635))
+
+
+### 📖 Documentation
+
+* change next install to latest ([#1195](https://github.com/nuxt-modules/storybook/issues/1195)) ([708fbfd](https://github.com/nuxt-modules/storybook/commit/708fbfdded75f2388903f48d7e5368c037f21304))
+* mention the difference beyween registerEndoints and MSW ([#1209](https://github.com/nuxt-modules/storybook/issues/1209)) ([301d41f](https://github.com/nuxt-modules/storybook/commit/301d41f5ab4584198415d0d2cf9c4add8c58171b))
+* add missing breaking changes ([#1208](https://github.com/nuxt-modules/storybook/issues/1208)) ([575bd76](https://github.com/nuxt-modules/storybook/commit/575bd76d1150de31b0aafdafa1b9ef90a9aa5744))
+* swap v11 and v10 docs ([#1194](https://github.com/nuxt-modules/storybook/issues/1194)) ([25286c0](https://github.com/nuxt-modules/storybook/commit/25286c0365634c652810b024ffc26e24f819128e))
+
+
+### 🏡 Chore
+
+* **deps:** lock file maintenance ([#1193](https://github.com/nuxt-modules/storybook/issues/1193)) ([c6ade79](https://github.com/nuxt-modules/storybook/commit/c6ade79d33a180fc9e35fa5d7e6b1c1be8c3cc18))
+* **deps:** update Storybook dependencies to 11 ([#1196](https://github.com/nuxt-modules/storybook/issues/1196)) ([e23a50d](https://github.com/nuxt-modules/storybook/commit/e23a50d089f9114aecf459962322a6b3cb14c174))
+* **deps:** pin dependency lru-cache to 11.5.4 ([#1197](https://github.com/nuxt-modules/storybook/issues/1197)) ([fe06b62](https://github.com/nuxt-modules/storybook/commit/fe06b62c1b6338c0d9643356853a825add9aad4e))
+* **deps:** update dependency storybook to v11 ([#1199](https://github.com/nuxt-modules/storybook/issues/1199)) ([f4b9897](https://github.com/nuxt-modules/storybook/commit/f4b9897db0fb892b97ab61df58cdbfa686971de4))
+* **deps:** update dependency unctx to v3 ([#1200](https://github.com/nuxt-modules/storybook/issues/1200)) ([3b6776b](https://github.com/nuxt-modules/storybook/commit/3b6776b0741b9aebbddc810d7e17235f2dce0d1b))
+* set min age release for pnpm and renovate ([#1201](https://github.com/nuxt-modules/storybook/issues/1201)) ([0743397](https://github.com/nuxt-modules/storybook/commit/07433972d9c879e383cf8c93c2578a7bb9c8d00d))
+* **deps:** update dependency minimark to v1 ([#1118](https://github.com/nuxt-modules/storybook/issues/1118)) ([df8e998](https://github.com/nuxt-modules/storybook/commit/df8e99844a1d2d9fc77a4f1fa5a1d850f6a46b9c))
+* **deps:** set nuxt related deps as peerdependencies ([#1207](https://github.com/nuxt-modules/storybook/issues/1207)) ([3ffd4fc](https://github.com/nuxt-modules/storybook/commit/3ffd4fc6e01a1362a4047e53a9cc363262ba533c))
+* **deps:** pin dependencies ([#1210](https://github.com/nuxt-modules/storybook/issues/1210)) ([3b97459](https://github.com/nuxt-modules/storybook/commit/3b97459d21ae3198828abdd17ad3aba8baae1b5b))
+* set peer deps of sb to 11 to 12 ([#1211](https://github.com/nuxt-modules/storybook/issues/1211)) ([65c35b7](https://github.com/nuxt-modules/storybook/commit/65c35b7a24376cb466ed0182a4af0ecddd9edb8f))
+* **deps:** update all non-major dependencies ([#1082](https://github.com/nuxt-modules/storybook/issues/1082)) ([b8e5114](https://github.com/nuxt-modules/storybook/commit/b8e5114a702d05ebc3affeb82dc6a57a33840b47))
+* **deps:** update all non-major dependencies ([#1214](https://github.com/nuxt-modules/storybook/issues/1214)) ([ef3dea1](https://github.com/nuxt-modules/storybook/commit/ef3dea1872c9fc3c49dba03721a0375359220f0b))
+* **deps:** update dependency vue-router to v5.6.1 ([#1217](https://github.com/nuxt-modules/storybook/issues/1217)) ([04716dd](https://github.com/nuxt-modules/storybook/commit/04716dd9bb79e1953f83faa83572e17b67687f4b))
+* **deps:** update all non-major dependencies to v18.15.6 ([#1218](https://github.com/nuxt-modules/storybook/issues/1218)) ([bae7505](https://github.com/nuxt-modules/storybook/commit/bae7505ca59ae49924cba0b75983ef1572fef03d))
+* **deps:** update dependency @chromatic-com/storybook to ^5.6.1 ([#1198](https://github.com/nuxt-modules/storybook/issues/1198)) ([d45fde4](https://github.com/nuxt-modules/storybook/commit/d45fde441d2c85a3768cd121f201582185151137))
+* **deps:** update dependency @nuxtjs/i18n to v10.8.0 ([#1220](https://github.com/nuxt-modules/storybook/issues/1220)) ([c7d1f52](https://github.com/nuxt-modules/storybook/commit/c7d1f52555d69eb5b612b62726c7075aca51d0a1))
+
+
+### 🤖 CI
+
+* run CI and E2E in both Nuxt 4 and 5 ([#1204](https://github.com/nuxt-modules/storybook/issues/1204)) ([eba8086](https://github.com/nuxt-modules/storybook/commit/eba8086b3eb93d9b4b4592ed0d7082c43878bf39))
+* split pkg.pr.new releases and the actual npm release channel ([#1222](https://github.com/nuxt-modules/storybook/issues/1222)) ([446ca95](https://github.com/nuxt-modules/storybook/commit/446ca9511074f81c80afc2482f7eb93135f5048b))
+
+### ❤️ Contributors
+
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
+## [11.0.0-alpha.2](https://github.com/nuxt-modules/storybook/compare/v11.0.0-alpha.1...v11.0.0-alpha.2) (2026-11-22)
+
+
+### 🚀 Enhancements
+
+* **addon:** add import parser ([#1188](https://github.com/nuxt-modules/storybook/issues/1188)) ([bbd5c3d](https://github.com/nuxt-modules/storybook/commit/bbd5c3da3cf8949320d761a895bd2f43cec8c734))
+
+
+### 🩹 Fixes
+
+* **addon:** fix `mockComponent` breaking types ([#1189](https://github.com/nuxt-modules/storybook/issues/1189)) ([c4434f9](https://github.com/nuxt-modules/storybook/commit/c4434f95b068796317fafef6303ad61aa143bc90))
+
+### ❤️ Contributors
+
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
+## [11.0.0-alpha.1](https://github.com/nuxt-modules/storybook/compare/v10.0.0...v11.0.0-alpha.1) (2026-11-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* set compatibility with Nuxt 4 and 5, vite 6.3+ for the module ([#1186](https://github.com/nuxt-modules/storybook/issues/1186)) ([e932455](https://github.com/nuxt-modules/storybook/commit/e9324551a91f3e50a0b50226eca8b2cd0dceb021))
+
+
+### 🚀 Enhancements
+
+* update Storybook to v11 ([#1131](https://github.com/nuxt-modules/storybook/issues/1131)) ([c3515c6](https://github.com/nuxt-modules/storybook/commit/c3515c6c8510633e25d2cb6ac53c7085c8f39088))
+* reset preset , remove runtime mocks ([#1102](https://github.com/nuxt-modules/storybook/issues/1102)) ([2e46e08](https://github.com/nuxt-modules/storybook/commit/2e46e08be7084fed37017dfa4f178b233af90705))
+* rewrite preview runtime ([#1104](https://github.com/nuxt-modules/storybook/issues/1104)) ([9144a32](https://github.com/nuxt-modules/storybook/commit/9144a3298356a8810524903619cb75d2ff4b013d))
+* add autoimport mock API ([#1143](https://github.com/nuxt-modules/storybook/issues/1143)) ([f4b3f8c](https://github.com/nuxt-modules/storybook/commit/f4b3f8cf40e314a4c1e07abceab93d6184b1d5d9))
+* add mockComponent ([#1149](https://github.com/nuxt-modules/storybook/issues/1149)) ([f9c8ef1](https://github.com/nuxt-modules/storybook/commit/f9c8ef1e98737648d9e352eb3aa655b9edfbb287))
+* add registerEndpoints ([#1155](https://github.com/nuxt-modules/storybook/issues/1155)) ([134ce2c](https://github.com/nuxt-modules/storybook/commit/134ce2c94fc413deb05d851f8be8d39a2da17c5a))
+* provide CSF v4 support ([#1166](https://github.com/nuxt-modules/storybook/issues/1166)) ([726985a](https://github.com/nuxt-modules/storybook/commit/726985a386a865f3e14cf365852d60218998c558))
+* **module:** serve Storybook through the vite plugin ([#1167](https://github.com/nuxt-modules/storybook/issues/1167)) ([5fc7493](https://github.com/nuxt-modules/storybook/commit/5fc74932f5fef2fde417ba3933973ea1519c6a03))
+* **addon:** track mcok errors in docs ([#1172](https://github.com/nuxt-modules/storybook/issues/1172)) ([c6ecb26](https://github.com/nuxt-modules/storybook/commit/c6ecb264c0f38c1abf78744d10c9359927733ab8))
+* move CSF3 to CSF4 in docs and templates ([#1174](https://github.com/nuxt-modules/storybook/issues/1174)) ([ddcb1cb](https://github.com/nuxt-modules/storybook/commit/ddcb1cbd7049d2d4a196d914f3cf9654dd53f31d))
+* **addon:** mock functions in story hooks ([#1178](https://github.com/nuxt-modules/storybook/issues/1178)) ([c257e48](https://github.com/nuxt-modules/storybook/commit/c257e481c1978840fe25a3763f1d10196b0d2e40))
+* **addon:** add storybook to PluginEnvContext ([#1183](https://github.com/nuxt-modules/storybook/issues/1183)) ([d6b0cc3](https://github.com/nuxt-modules/storybook/commit/d6b0cc3176d16a5b02b1ea8f88fc77b8e5c1e886))
+
+
+### 🩹 Fixes
+
+* **addon:** remove unused optimized deps ([#1135](https://github.com/nuxt-modules/storybook/issues/1135)) ([dea6edc](https://github.com/nuxt-modules/storybook/commit/dea6edcc68fce01fed2d65ed838b581f65bdf59f))
+* **addon:** use Nuxt's app context for Nuxt 4.6 compatibility ([#1139](https://github.com/nuxt-modules/storybook/issues/1139)) ([#1142](https://github.com/nuxt-modules/storybook/issues/1142)) ([cfc8124](https://github.com/nuxt-modules/storybook/commit/cfc8124b2708426df285ea3817cc6122d8f5ab42))
+* mockNuxtImport type ([#1148](https://github.com/nuxt-modules/storybook/issues/1148)) ([d591da9](https://github.com/nuxt-modules/storybook/commit/d591da93da147d71f1573892c7bae95c8aa53c23))
+* generate app id for canvas without id ([#1147](https://github.com/nuxt-modules/storybook/issues/1147)) ([7e512f9](https://github.com/nuxt-modules/storybook/commit/7e512f9b5bfb13c989b521ba235737147fc12d12))
+* keep mockNuxtImport names typed when an auto-import is unresolved ([#1150](https://github.com/nuxt-modules/storybook/issues/1150)) ([abd2784](https://github.com/nuxt-modules/storybook/commit/abd27843bbe897a1e341196975bc2c673f8178f2))
+* remove dev override and nuxt test utils module ([#1156](https://github.com/nuxt-modules/storybook/issues/1156)) ([12cc6b3](https://github.com/nuxt-modules/storybook/commit/12cc6b34c45f8801b73e9c12348e1bcda8035178))
+* remove nuxt ssr plugins ([#1158](https://github.com/nuxt-modules/storybook/issues/1158)) ([b5f756f](https://github.com/nuxt-modules/storybook/commit/b5f756f9db950c7280eb7247e7911b3f6af818b8))
+* **addon:** show SB error on all non-user swallowed errors ([#1176](https://github.com/nuxt-modules/storybook/issues/1176)) ([76ffec2](https://github.com/nuxt-modules/storybook/commit/76ffec26df20c9f80a15e0e531bb79d9b844be8a))
+* **docs:** add remark-emoji dep ([#1180](https://github.com/nuxt-modules/storybook/issues/1180)) ([5522c04](https://github.com/nuxt-modules/storybook/commit/5522c0457a853591fe65a5c1e476e813cad64674))
+* **docs:** move back to takumi ([#1181](https://github.com/nuxt-modules/storybook/issues/1181)) ([22f5739](https://github.com/nuxt-modules/storybook/commit/22f57396c9976e2f3713a8124c373376eb1ef3c4))
+
+
+### 📖 Documentation
+
+* add documentation version switch ([#1175](https://github.com/nuxt-modules/storybook/issues/1175)) ([026b485](https://github.com/nuxt-modules/storybook/commit/026b4854981e2458982104f5b33b6d5b6e1be184))
+* update the whole documentation ([#1182](https://github.com/nuxt-modules/storybook/issues/1182)) ([ea0d3e5](https://github.com/nuxt-modules/storybook/commit/ea0d3e5c9e7ac09798b22caf6d07838d23210740))
+
+
+### 🏡 Chore
+
+* **deps:** pin dependency @vitejs/plugin-vue to v6.0.7 ([#1112](https://github.com/nuxt-modules/storybook/issues/1112)) ([980276f](https://github.com/nuxt-modules/storybook/commit/980276f990ce1b6d2b83c3e0091c3728cb76f3a7))
+* **deps:** update dependency @vueuse/core to v15 ([#1114](https://github.com/nuxt-modules/storybook/issues/1114)) ([ae06e4b](https://github.com/nuxt-modules/storybook/commit/ae06e4b885f59d801c46e6a3b1c6373141997f11))
+* **deps:** update dependency chalk to v6 ([#1115](https://github.com/nuxt-modules/storybook/issues/1115)) ([26d448d](https://github.com/nuxt-modules/storybook/commit/26d448d8c5fc10759d7a24ae6f0aef942b8d719a))
+* **deps:** update storybook packages ([#1113](https://github.com/nuxt-modules/storybook/issues/1113)) ([df3beea](https://github.com/nuxt-modules/storybook/commit/df3beea7f01e370eb82acc43ca9b08e4ebe32144))
+* **deps:** update dependency changelogithub to v15 ([#1116](https://github.com/nuxt-modules/storybook/issues/1116)) ([5f7e15b](https://github.com/nuxt-modules/storybook/commit/5f7e15ba16212787f3739ef2305ebf3c77e2ca3e))
+* **deps:** update dependency chromatic to v18 ([#1117](https://github.com/nuxt-modules/storybook/issues/1117)) ([2676332](https://github.com/nuxt-modules/storybook/commit/26763320e45c23c74bd34516b5049074dfb990b8))
+* **deps:** update dependency oxlint-tsgolint to v7 ([#1119](https://github.com/nuxt-modules/storybook/issues/1119)) ([f2d6ea1](https://github.com/nuxt-modules/storybook/commit/f2d6ea162890ebcbc5a8c4bf10d205af8fa2d8e7))
+* **deps:** update dependency pinia to v4 ([#1120](https://github.com/nuxt-modules/storybook/issues/1120)) ([b7146f2](https://github.com/nuxt-modules/storybook/commit/b7146f22de8da8efb6ffe689e9923803aa7f5c47))
+* **deps:** update dependency release-it to v21 ([#1121](https://github.com/nuxt-modules/storybook/issues/1121)) ([dcf609a](https://github.com/nuxt-modules/storybook/commit/dcf609a513048588d8e2ebabdd8ebb5fc27c8536))
+* **deps:** update dependency unctx to v3 ([#1123](https://github.com/nuxt-modules/storybook/issues/1123)) ([f8d4680](https://github.com/nuxt-modules/storybook/commit/f8d46806f4bdc4922b1ca05706b2ceb03c1de618))
+* **deps:** update dependency vite-plugin-inspect to v12 ([#1124](https://github.com/nuxt-modules/storybook/issues/1124)) ([9a47d08](https://github.com/nuxt-modules/storybook/commit/9a47d08f00b1e2e14bc4324764c07bf72309454a))
+* **deps:** update vitest monorepo to v5 ([#1126](https://github.com/nuxt-modules/storybook/issues/1126)) ([c56e5ec](https://github.com/nuxt-modules/storybook/commit/c56e5ecfb7a7feb64af1a0e0440072309fd19b9d))
+* **deps:** update pnpm to v12 ([#1125](https://github.com/nuxt-modules/storybook/issues/1125)) ([c83c2fd](https://github.com/nuxt-modules/storybook/commit/c83c2fd94e1777b9874dc72e60ff3e03d10de4e0))
+* **deps:** update dependency storybook to ^11.0.0-alpha.1 ([#1132](https://github.com/nuxt-modules/storybook/issues/1132)) ([58b5984](https://github.com/nuxt-modules/storybook/commit/58b5984f141640acd89d0c3f826c1261fb799ba3))
+* **deps:** update storybook packages to ^11.0.0-alpha.2 ([#1133](https://github.com/nuxt-modules/storybook/issues/1133)) ([ff683bd](https://github.com/nuxt-modules/storybook/commit/ff683bda9f1d3136536716d1f8a0eeec1660d31a))
+* **deps:** update dependency h3-next to v2 ([#1128](https://github.com/nuxt-modules/storybook/issues/1128)) ([c0cd5bf](https://github.com/nuxt-modules/storybook/commit/c0cd5bf53acbe8b79ab06fd6c4bf361345b31e38))
+* fully move to oxfmt ([#1157](https://github.com/nuxt-modules/storybook/issues/1157)) ([43977fc](https://github.com/nuxt-modules/storybook/commit/43977fcd5101e3e73698da548989be1101f05dd2))
+* **deps:** pin dependency unimport to v6.3.0 ([#1152](https://github.com/nuxt-modules/storybook/issues/1152)) ([fba3da5](https://github.com/nuxt-modules/storybook/commit/fba3da536a725b288e49b380224ac9d2043fa262))
+* **deps:** update dependency @nuxt/devtools-kit to v4 ([#1154](https://github.com/nuxt-modules/storybook/issues/1154)) ([92f392e](https://github.com/nuxt-modules/storybook/commit/92f392e7d2169ced9227740eaa2131fa15a21154))
+* **deps:** update dependency @nuxt/fonts to v1 ([#1159](https://github.com/nuxt-modules/storybook/issues/1159)) ([56c5903](https://github.com/nuxt-modules/storybook/commit/56c5903434de960852280e076824b16cb4a8a964))
+* **deps:** update dependency happy-dom to v21 ([#1160](https://github.com/nuxt-modules/storybook/issues/1160)) ([5cca0cf](https://github.com/nuxt-modules/storybook/commit/5cca0cf9839caba8494a423c27476d701a9b0de8))
+* **deps:** update dependency magic-string to v1 ([#1161](https://github.com/nuxt-modules/storybook/issues/1161)) ([17e3fe6](https://github.com/nuxt-modules/storybook/commit/17e3fe64952fd7cfff6119520422aa8dbf0df0fd))
+* **deps:** update dependency node to v26 ([#1162](https://github.com/nuxt-modules/storybook/issues/1162)) ([22f90a0](https://github.com/nuxt-modules/storybook/commit/22f90a004771257e2c2425667d917b8587e193b0))
+* **deps:** lock file maintenance ([#1081](https://github.com/nuxt-modules/storybook/issues/1081)) ([2be7f2f](https://github.com/nuxt-modules/storybook/commit/2be7f2f2108bf849d6f27db3effdd438eadc6776))
+* **deps:** update storybook packages ([#1153](https://github.com/nuxt-modules/storybook/issues/1153)) ([ba2ebfd](https://github.com/nuxt-modules/storybook/commit/ba2ebfd925ea475639fee0c3ca6bdc5ef5f3e8e9))
+* **deps:** update dependency unimport to v7 ([#1165](https://github.com/nuxt-modules/storybook/issues/1165)) ([25b3f85](https://github.com/nuxt-modules/storybook/commit/25b3f85280353bf1391b5df45a302a4d21b80cc5))
+* remove module csf 4 export ([#1168](https://github.com/nuxt-modules/storybook/issues/1168)) ([fe4903a](https://github.com/nuxt-modules/storybook/commit/fe4903a56571e54bf692f919abb4ab17af1fdd41))
+* **docs:** bump nuxt-og-image ([#1169](https://github.com/nuxt-modules/storybook/issues/1169)) ([6957eab](https://github.com/nuxt-modules/storybook/commit/6957eabed4b759073f5f668a5e6ddbea5e22bfa5))
+* use Node.js 26 for Netlify to fix pnpm install ([#1171](https://github.com/nuxt-modules/storybook/issues/1171)) ([7f656df](https://github.com/nuxt-modules/storybook/commit/7f656df26a6f3abcd7dc9a778decaef690e6475b))
+* **deps:** update dependency @takumi-rs/core to v2 ([#1087](https://github.com/nuxt-modules/storybook/issues/1087)) ([0586b64](https://github.com/nuxt-modules/storybook/commit/0586b64edca43e358d11bf458ca0ef677575fee4))
+* update storybook 11 to beta 3 ([#1173](https://github.com/nuxt-modules/storybook/issues/1173)) ([2efc18a](https://github.com/nuxt-modules/storybook/commit/2efc18ae3b3c4a9c72856c359edf25bd37af411d))
+* remove wtf this is ([#1177](https://github.com/nuxt-modules/storybook/issues/1177)) ([58e293a](https://github.com/nuxt-modules/storybook/commit/58e293af9554b289fefb125edbcbe99081fc73ee))
+* **docs:** update docs dependencies and move to Nuxt 5 ([#1179](https://github.com/nuxt-modules/storybook/issues/1179)) ([7d78472](https://github.com/nuxt-modules/storybook/commit/7d784724de22708bf6f786a44af69abd8c235174))
+* set compatibility with Nuxt 4 and 5, vite 6.3+ for the module ([#1186](https://github.com/nuxt-modules/storybook/issues/1186)) ([e932455](https://github.com/nuxt-modules/storybook/commit/e9324551a91f3e50a0b50226eca8b2cd0dceb021))
+
+
+### 🤖 CI
+
+* set SB version to 11 alpha ([#1144](https://github.com/nuxt-modules/storybook/issues/1144)) ([9d6edb0](https://github.com/nuxt-modules/storybook/commit/9d6edb00bbf1a77cfc9a453383e12ae7db44c0d3))
+* drop corepack in release workflow ([#1170](https://github.com/nuxt-modules/storybook/issues/1170)) ([8a468bd](https://github.com/nuxt-modules/storybook/commit/8a468bd6e7628ba3a6d01d5ba12a8d175d447253))
+* **release:** make alpha beta releases release as "next" ([#1185](https://github.com/nuxt-modules/storybook/issues/1185)) ([aca3618](https://github.com/nuxt-modules/storybook/commit/aca36185ecea5c2df62b99b632cbdec680200e1d))
+
+### ❤️ Contributors
+
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+* Daniel Roe ([@danielroe](https://github.com/danielroe))
+* Damian Głowala ([@DamianGlowala](https://github.com/DamianGlowala))
+
+## [10.0.4](https://github.com/nuxt-modules/storybook/compare/v10.0.3...v10.0.4) (2026-11-24)
+
+
+### 🩹 Fixes
+
+* pass the `host` option to the storybook dev server ([#1164](https://github.com/nuxt-modules/storybook/issues/1164)) ([5500c8f](https://github.com/nuxt-modules/storybook/commit/5500c8fbedbf7d459ceeb6909746eb77bda2fcc3))
+* support nuxt 4.7 changes ([#1191](https://github.com/nuxt-modules/storybook/issues/1191)) ([8103916](https://github.com/nuxt-modules/storybook/commit/8103916fcce3299549cc97e5d75e20e79aae7edd))
+
+### ❤️ Contributors
+
+* Columbus Labs ([@ColumbusLabs](https://github.com/ColumbusLabs))
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
+## [10.0.3](https://github.com/nuxt-modules/storybook/compare/v10.0.2...v10.0.3) (2026-10-18)
+
+
+### 🩹 Fixes
+
+* generate key for bare canvas element ([#1145](https://github.com/nuxt-modules/storybook/issues/1145)) ([6fd8f28](https://github.com/nuxt-modules/storybook/commit/6fd8f2838b2d1e244cee599f9b473a814381db71))
+
+### ❤️ Contributors
+
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
+## [10.0.2](https://github.com/nuxt-modules/storybook/compare/v10.0.1...v10.0.2) (2026-10-16)
+
+
+### 🩹 Fixes
+
+* **addon:** use Nuxt's app context for Nuxt 4.6 compatibility ([#1139](https://github.com/nuxt-modules/storybook/issues/1139)) ([f04a310](https://github.com/nuxt-modules/storybook/commit/f04a3108af2a0bc7a6617cac6cdd3e5a609a7a52))
+
+### ❤️ Contributors
+
+* NaokiHaba ([@naokihaba](https://github.com/naokihaba))
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
+## [10.0.1](https://github.com/nuxt-modules/storybook/compare/v10.0.0...v10.0.1) (2026-10-10)
+
+
+### 🩹 Fixes
+
+* resolve /_nuxt self-proxy loop when storybook runs embedded in nuxt dev ([#1136](https://github.com/nuxt-modules/storybook/issues/1136)) ([e75b9ff](https://github.com/nuxt-modules/storybook/commit/e75b9ff026d9c0a798f8d1f826fc01136c14e803))
+
+### ❤️ Contributors
+
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
 ## v10.0.0
 
 [compare changes](https://github.com/nuxt-modules/storybook/compare/v9.0.1...v10.0.0)
@@ -72,23 +302,6 @@
 - Alex Korytskyi ([@alex-key](https://github.com/alex-key))
 - Julian Martin <julianmarti96n@gmail.com>
 - Nestor Vera <nestorvera@me.com>
-
-## Unreleased
-
-### 🚀 Enhancements
-
-- ⚡ **Storybook 10 Support** - Full compatibility with Storybook 10's ESM-only architecture
-- ⚡ **Nuxt 3 & 4 Support** - Works with both Nuxt 3.x and Nuxt 4.x
-
-### 🚨 Breaking Changes
-
-- ⚠️ **Storybook 10.x** - Storybook 10 is now an ESM-only package, requiring Node.js 20.19+, 22.12+, or 24+
-
-### 🩹 Fixes
-
-- Fix Nuxt app manifest 404 errors in Storybook preview
-- Add useRouter composable override for proper Storybook context
-- Add resolveModule helper for ESM/CJS compatibility in presets
 
 ## v9.0.1
 
