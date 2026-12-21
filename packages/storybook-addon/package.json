@@ -53,8 +53,7 @@
     "dev:prepare": "unbuild --stub",
     "test": "vitest run",
     "dev": "unbuild",
-    "prepack": "unbuild",
-    "release": "pnpm changelogen --release --push && pnpm publish"
+    "prepack": "unbuild"
   },
   "peerDependencies": {
     "@nuxt/schema": "^4.0.0 || ^5.0.0",
@@ -88,7 +87,6 @@
     "@nuxt/vite-builder": "4.7.1",
     "@storybook/react-vite": "catalog:",
     "@vitejs/plugin-vue": "6.1.1",
-    "changelogen": "catalog:",
     "nuxt": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
