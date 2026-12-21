@@ -12,6 +12,9 @@ permissions: {}
 jobs:
   release-please:
     name: Release PR
+    concurrency:
+      group: release-please-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     if: ${{ github.repository_owner == 'nuxt-modules' }}
     permissions:
