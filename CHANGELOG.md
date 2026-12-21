@@ -7,6 +7,10 @@
 
 * fix release ([eded33b](https://github.com/nuxt-modules/storybook/commit/eded33b33c03cbf36b376edfa0967d7cc8639022))
 
+### ❤️ Contributors
+
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+
 ## [11.0.2](https://github.com/nuxt-modules/storybook/compare/v11.0.1...v11.0.2) (2026-12-21)
 
 
