@@ -1,5 +1,28 @@
 # Changelog
 
+## [11.0.2](https://github.com/nuxt-modules/storybook/compare/v11.0.1...v11.0.2) (2026-12-21)
+
+
+### 🩹 Fixes
+
+* **addon:** disable modules installed by other modules ([#1231](https://github.com/nuxt-modules/storybook/issues/1231)) ([31088fd](https://github.com/nuxt-modules/storybook/commit/31088fd6bf1c57962d4331b511ecd194dc4f88b0))
+
+
+### 💅 Refactors
+
+* **addon:** move vite plugins into the correct dir ([#1230](https://github.com/nuxt-modules/storybook/issues/1230)) ([dd7ab0f](https://github.com/nuxt-modules/storybook/commit/dd7ab0f02a5e39630e222fe020db309ee0d6432a))
+
+
+### 🏡 Chore
+
+* dedupe minimark for @nuxt/content ([#1232](https://github.com/nuxt-modules/storybook/issues/1232)) ([b6b6dfd](https://github.com/nuxt-modules/storybook/commit/b6b6dfd0e1d1b540345cd20273879323da148832))
+* **deps:** update dependency h3 to v2 ([#1127](https://github.com/nuxt-modules/storybook/issues/1127)) ([d33ef23](https://github.com/nuxt-modules/storybook/commit/d33ef23fdf46a45bda09f4b7270fdfa30a9c796b))
+
+
+### 🤖 CI
+
+* **release:** move to release-please ([#1236](https://github.com/nuxt-modules/storybook/issues/1236)) ([979f801](https://github.com/nuxt-modules/storybook/commit/979f801087b92d6dcaaa4eefa8f327de5583a70a))
+
 ## [11.0.1](https://github.com/nuxt-modules/storybook/compare/v11.0.0...v11.0.1) (2026-12-14)
 
 
