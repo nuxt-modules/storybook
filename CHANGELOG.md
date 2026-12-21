@@ -23,6 +23,12 @@
 
 * **release:** move to release-please ([#1236](https://github.com/nuxt-modules/storybook/issues/1236)) ([979f801](https://github.com/nuxt-modules/storybook/commit/979f801087b92d6dcaaa4eefa8f327de5583a70a))
 
+### ❤️ Contributors
+
+* Julien Huang ([@huang-julien](https://github.com/huang-julien))
+* Nestor Vera ([@hacknug](https://github.com/hacknug))
+* Daniel Roe ([@danielroe](https://github.com/danielroe))
+
 ## [11.0.1](https://github.com/nuxt-modules/storybook/compare/v11.0.0...v11.0.1) (2026-12-14)
 
 
