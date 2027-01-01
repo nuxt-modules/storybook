@@ -225,6 +225,21 @@ describe(storySpy, () => {
     expect(useGreeting).toHaveBeenCalledOnce()
   })
 
+  it('keeps the spies of a story whose canvas is never in the page', async () => {
+    const canvasElement = Object.assign(new EventTarget(), {
+      isConnected: false,
+    })
+    cleanups.push(beginStorySpies(canvasElement, { hidden: true }))
+    const story = { canvasElement, importPath: './a.stories.vue' }
+    begin()
+
+    runHook(story, () => useGreeting.mockReturnValue('hidden'))
+
+    await expect(runHook(story, () => useGreeting('Nuxt'))).resolves.toBe(
+      'hidden',
+    )
+  })
+
   it('forgets the stories of a docs page the user left', () => {
     const left = Object.assign(new EventTarget(), { isConnected: true })
     cleanups.push(beginStorySpies(left))
@@ -249,6 +264,56 @@ describe(inStoryContext, () => {
     const play = async ({ mount }: { mount: () => void }) => mount()
 
     expect(String(inStoryContext(play))).toBe(String(play))
+  })
+
+  describe('a function of a hook, whose body the build wraps', () => {
+    /** What the build makes of `async function load() { await tick() }`. */
+    const load = () => runHelper(awaitTick)
+
+    function runHelper(body: () => unknown): unknown {
+      const wrapped = inStoryContext(body)
+      return typeof wrapped === 'function' ? wrapped() : undefined
+    }
+
+    it('leaves its story when it ends, while the hook waits for others', async () => {
+      const storyA = begin()
+      begin()
+      let greet: unknown
+      const hook = runHook(storyA, async () => {
+        useGreeting.mockReturnValue('a')
+        const [awaited, restore] = executeStoryAsync(() =>
+          Promise.all([load(), tick().then(tick)]),
+        )
+        await awaited
+        restore()
+        return useGreeting('Nuxt')
+      })
+
+      await tick()
+      // Outside of the hooks, once `load` ended
+      try {
+        useGreeting('Nuxt')
+      } catch (error) {
+        greet = error
+      }
+
+      expect(greet).toBeInstanceOf(NuxtSpySharedOnDocsPageError)
+      await expect(hook).resolves.toBe('a')
+    })
+
+    it('keeps the story of the hook calling it without waiting', async () => {
+      const storyA = begin()
+      const storyB = begin()
+      runHook(storyB, () => useGreeting.mockReturnValue('b'))
+
+      const greeting = runHook(storyA, () => {
+        useGreeting.mockReturnValue('a')
+        void load()
+        return useGreeting('Nuxt')
+      })
+
+      await expect(greeting).resolves.toBe('a')
+    })
   })
 
   it('runs a hook without story context as it is', () => {

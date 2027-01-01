@@ -24,6 +24,7 @@ function createStubNuxt(dev = true) {
     options: {
       buildDir: '/app/.nuxt',
       dev,
+      ignore: [],
       logLevel: 'info',
       rootDir: '/app',
       storybook: {},

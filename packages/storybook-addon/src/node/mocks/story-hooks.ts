@@ -4,14 +4,23 @@ import { Visitor, parseSync } from 'oxc-parser'
 import { resolve } from 'pathe'
 import { createTransformer } from 'unctx/transform'
 import type { SourceMap } from 'magic-string'
-import type { ObjectPropertyKind } from 'oxc-parser'
+import type {
+  ArrayExpression,
+  ArrowFunctionExpression,
+  Expression,
+  Function as OxcFunction,
+  ObjectPropertyKind,
+} from 'oxc-parser'
 import type { Transformer } from 'unctx/transform'
 import { runtimeDir } from '../../dirs'
+import type { StoryScript } from './calls'
 
 export const SPIES_RUNTIME = resolve(runtimeDir, 'mocks/story-spies')
 
-/** The local name of `inStoryContext`, which the `await`s are transformed in. */
-export const IN_STORY_CONTEXT = '__nuxtStorybookInStoryContext'
+const HOOKS_NAMESPACE = '__nuxtStorybookHooks'
+
+/** What the wrapped hooks call, which the `await`s are transformed in. */
+export const IN_STORY_CONTEXT = `${HOOKS_NAMESPACE}.inStoryContext`
 
 // The local name `unctx/transform` gives its helper
 const EXECUTE_ASYNC = '__executeAsync'
@@ -43,59 +52,237 @@ export function wrapStoryHooks(
   hooks = DEFAULT_STORY_HOOKS,
 ): { code: string; map: SourceMap } | undefined {
   const source = new MagicString(code)
-  const wrap = (start: number, end: number) => {
-    source.appendRight(start, `${IN_STORY_CONTEXT}(`)
-    source.appendLeft(end, ')')
-  }
-
-  new Visitor({
-    ObjectExpression(object) {
-      for (const node of object.properties) {
-        wrapHook(node)
-      }
-    },
-  }).visit(parseSync(file, code).program)
-
-  function wrapHook(node: ObjectPropertyKind) {
-    const name = hookName(node, hooks)
-    if (!name || node.type !== 'Property') {
-      return
-    }
-    const { value } = node
-    if (node.shorthand) {
-      source.overwrite(
-        node.start,
-        node.end,
-        `${name}: ${IN_STORY_CONTEXT}(${name})`,
-      )
-    } else if (node.method && value.type === 'FunctionExpression') {
-      const keyword = value.async ? 'async function' : 'function'
-      const star = value.generator ? '*' : ''
-      const parameters = code.indexOf('(', node.key.end)
-      source.overwrite(
-        node.start,
-        parameters,
-        `${name}: ${IN_STORY_CONTEXT}(${keyword}${star} `,
-      )
-      source.appendLeft(node.end, ')')
-    } else if (value.type === 'ArrayExpression') {
-      for (const element of value.elements) {
-        if (element && element.type !== 'SpreadElement') {
-          wrap(element.start, element.end)
-        }
-      }
-    } else {
-      wrap(value.start, value.end)
-    }
-  }
-
-  if (!source.hasChanged()) {
+  const { program } = parseSync(file, code)
+  const script = { offset: 0, program, setup: false }
+  const wrapper = createHookWrapper(source, [script])
+  wrapper.wrapObjects(script, hooks)
+  if (!wrapper.wrapped()) {
     return undefined
   }
-  source.prepend(
-    `${genImport(SPIES_RUNTIME, [{ as: IN_STORY_CONTEXT, name: 'inStoryContext' }])}\n`,
-  )
+  source.prepend(STORY_HOOKS_IMPORT)
   return { code: source.toString(), map: source.generateMap({ hires: true }) }
+}
+
+export const STORY_HOOKS_IMPORT = `${genImport(SPIES_RUNTIME, { as: HOOKS_NAMESPACE, name: '*' })}\n`
+
+export function wrapInStoryContext(
+  source: MagicString,
+  start: number,
+  end: number,
+): void {
+  source.appendRight(start, `${IN_STORY_CONTEXT}(`)
+  source.appendLeft(end, ')')
+}
+
+export interface HookWrapper {
+  /** Keeps the context after the `await`s of a function declared in the scripts. */
+  keepDeclared(name: string): void
+  /** Wraps the hooks in the objects of a script, like `{ play: click }`. */
+  wrapObjects(script: StoryScript, hooks: string[]): void
+  /** Wraps an expression giving a hook or a list of hooks. */
+  wrapReference(expression: Expression, offset: number): void
+  /** Whether `STORY_HOOKS_IMPORT` is needed. */
+  wrapped(): boolean
+}
+
+type AnyFunction = ArrowFunctionExpression | OxcFunction
+
+interface Declared {
+  node: Expression
+  offset: number
+}
+
+/**
+ * Wraps hooks to run in the context of their story. A hook given by name is
+ * also edited where the scripts declare it, as the context is only kept after
+ * the `await`s of a function written inside `inStoryContext()`:
+ *
+ *     async function load() { await fetchUser() }
+ *     // becomes
+ *     async function load() { return inStoryContext(async () => { await fetchUser() })() }
+ */
+export function createHookWrapper(
+  source: MagicString,
+  scripts: StoryScript[],
+): HookWrapper {
+  const declared = declaredValues(scripts)
+  const kept = new Set<string>()
+  let wrapped = false
+
+  function keepBody(fn: AnyFunction, offset: number) {
+    const { body } = fn
+    if (!fn.async || fn.generator || !body) {
+      return
+    }
+    wrapped = true
+    if (body.type === 'BlockStatement') {
+      source.appendLeft(
+        offset + body.start + 1,
+        ` return ${IN_STORY_CONTEXT}(async () => {`,
+      )
+      source.appendRight(offset + body.end - 1, '})() ')
+    } else {
+      source.appendLeft(offset + body.start, `${IN_STORY_CONTEXT}(async () => `)
+      // Left of the end, before the `)` of an expression wrapped after it
+      source.appendLeft(offset + body.end, ')()')
+    }
+  }
+
+  function keep(expression: Expression, offset: number) {
+    const value = unwrap(expression)
+    if (isFunction(value)) {
+      keepBody(value, offset)
+    } else if (value.type === 'Identifier') {
+      keepDeclared(value.name)
+    } else if (value.type === 'ConditionalExpression') {
+      keep(value.consequent, offset)
+      keep(value.alternate, offset)
+    } else if (value.type === 'LogicalExpression') {
+      keep(value.left, offset)
+      keep(value.right, offset)
+    } else if (value.type === 'ArrayExpression') {
+      for (const element of elementsOf(value)) {
+        keep(element, offset)
+      }
+    }
+  }
+
+  function keepDeclared(name: string) {
+    const found = declared.get(name)
+    if (found && !kept.has(name)) {
+      kept.add(name)
+      keep(found.node, found.offset)
+    }
+  }
+
+  function wrapReference(expression: Expression, offset: number) {
+    const value = unwrap(expression)
+    if (value.type === 'ArrayExpression') {
+      for (const element of elementsOf(value)) {
+        wrapReference(element, offset)
+      }
+      return
+    }
+    wrapped = true
+    if (isFunction(value)) {
+      // Wrapped itself, for its `await`s to be found
+      wrapInStoryContext(source, offset + value.start, offset + value.end)
+    } else {
+      // First, for its edits to stay inside the wrapped expression
+      keep(value, offset)
+      wrapInStoryContext(
+        source,
+        offset + expression.start,
+        offset + expression.end,
+      )
+    }
+  }
+
+  function wrapObjects({ offset, program }: StoryScript, hooks: string[]) {
+    new Visitor({
+      ObjectExpression(object) {
+        for (const node of object.properties) {
+          wrapHook(node)
+        }
+      },
+    }).visit(program)
+
+    function wrapHook(node: ObjectPropertyKind) {
+      const name = hookName(node, hooks)
+      if (!name || node.type !== 'Property') {
+        return
+      }
+      const { value } = node
+      if (node.shorthand) {
+        wrapped = true
+        source.overwrite(
+          offset + node.start,
+          offset + node.end,
+          `${name}: ${IN_STORY_CONTEXT}(${name})`,
+        )
+        keepDeclared(name)
+      } else if (node.method && value.type === 'FunctionExpression') {
+        const keyword = value.async ? 'async function' : 'function'
+        const star = value.generator ? '*' : ''
+        wrapped = true
+        source.overwrite(
+          offset + node.start,
+          offset + value.start,
+          `${name}: ${IN_STORY_CONTEXT}(${keyword}${star} `,
+        )
+        source.appendLeft(offset + node.end, ')')
+      } else {
+        wrapReference(value as Expression, offset)
+      }
+    }
+  }
+
+  return {
+    keepDeclared,
+    wrapObjects,
+    wrapReference,
+    wrapped: () => wrapped,
+  }
+}
+
+// The functions and values declared at the top level of the scripts
+function declaredValues(scripts: StoryScript[]): Map<string, Declared> {
+  const declared = new Map<string, Declared>()
+  for (const { offset, program } of scripts) {
+    for (const exported of program.body) {
+      const statement =
+        (exported.type === 'ExportNamedDeclaration' ||
+          exported.type === 'ExportDefaultDeclaration') &&
+        exported.declaration
+          ? exported.declaration
+          : exported
+      if (statement.type === 'FunctionDeclaration' && statement.id) {
+        declared.set(statement.id.name, { node: statement, offset })
+      }
+      if (statement.type !== 'VariableDeclaration') {
+        continue
+      }
+      for (const { id, init } of statement.declarations) {
+        if (id.type === 'Identifier' && init) {
+          declared.set(id.name, { node: init, offset })
+        }
+      }
+    }
+  }
+  return declared
+}
+
+function isFunction(node: Expression): node is AnyFunction {
+  return (
+    node.type === 'ArrowFunctionExpression' ||
+    node.type === 'FunctionDeclaration' ||
+    node.type === 'FunctionExpression'
+  )
+}
+
+// The elements of `[a, ...b]` are `a` and `b`
+function elementsOf(array: ArrayExpression): Expression[] {
+  return array.elements.flatMap((element) => {
+    if (!element) {
+      return []
+    }
+    return [element.type === 'SpreadElement' ? element.argument : element]
+  })
+}
+
+// `(click)`, `click!` and `click as Hook` are `click`
+function unwrap(expression: Expression): Expression {
+  let value = expression
+  while (
+    value.type === 'ParenthesizedExpression' ||
+    value.type === 'TSAsExpression' ||
+    value.type === 'TSSatisfiesExpression' ||
+    value.type === 'TSTypeAssertion' ||
+    value.type === 'TSNonNullExpression'
+  ) {
+    value = value.expression
+  }
+  return value
 }
 
 function hookName(
@@ -115,14 +302,17 @@ export async function keepStoryContext(
   file: string,
 ): Promise<{ code: string; map: string } | undefined> {
   awaits ??= createTransformer({
-    asyncFunctions: [IN_STORY_CONTEXT],
+    // Matched by the name of the property called
+    asyncFunctions: ['inStoryContext'],
     helperModule: SPIES_RUNTIME,
     helperName: 'executeStoryAsync',
   })
   const transformer = await awaits
-  const result = transformer.shouldTransform(code)
-    ? transformer.transform(code)
-    : undefined
+  // `unctx` matches any `inStoryContext()`: only the one the build added
+  const result =
+    code.includes(IN_STORY_CONTEXT) && transformer.shouldTransform(code)
+      ? transformer.transform(code)
+      : undefined
   return (
     result && {
       code: result.code,

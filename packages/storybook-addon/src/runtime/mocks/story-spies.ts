@@ -19,6 +19,8 @@ import { contextCanvas, lastInteractedCanvas } from '../story/context'
 interface StorySpies {
   /** The names of the spies the story configured. */
   configured: Set<string>
+  /** Its canvas is never in the page: the story is not one the user left. */
+  hidden: boolean
 }
 
 const CONFIGURING = new Set<PropertyKey>([
@@ -60,8 +62,11 @@ export class NuxtSpySharedOnDocsPageError extends Error {
 }
 
 /** Starts a story with spies of its own. Returns the cleanup. */
-export function beginStorySpies(canvas: EventTarget): () => void {
-  const story: StorySpies = { configured: new Set() }
+export function beginStorySpies(
+  canvas: EventTarget,
+  { hidden = false } = {},
+): () => void {
+  const story: StorySpies = { configured: new Set(), hidden }
   stories.set(canvas, story)
   return () => {
     if (stories.get(canvas) === story) {
@@ -85,7 +90,7 @@ export function inStoryContext(hooks: unknown): unknown {
   function storyHook(this: unknown, ...args: unknown[]): unknown {
     const run = (): unknown => Reflect.apply(hook, this, args)
     const canvas = canvasOf(args[0])
-    return canvas ? runInCanvas(canvas, run) : run()
+    return canvas ? runInCanvas(canvas, run) : runInCurrentCanvas(run)
   }
   // Storybook reads the parameters of `play` from its source, to find `mount`
   storyHook.toString = () => hook.toString()
@@ -194,7 +199,7 @@ const stories = new Map<EventTarget, StorySpies>()
 function storyOf(canvas: EventTarget): StorySpies {
   let story = stories.get(canvas)
   if (!story) {
-    story = { configured: new Set() }
+    story = { configured: new Set(), hidden: false }
     stories.set(canvas, story)
   }
   return story
@@ -223,8 +228,12 @@ function isConfigured(name: string): boolean {
 // Storybook skips the cleanup of a story whose `beforeEach` threw, and removes
 // Its canvas when the user leaves the page
 function forgetRemovedStories(): void {
-  for (const canvas of stories.keys()) {
-    if ('isConnected' in canvas && canvas.isConnected === false) {
+  for (const [canvas, story] of stories) {
+    if (
+      !story.hidden &&
+      'isConnected' in canvas &&
+      canvas.isConnected === false
+    ) {
       stories.delete(canvas)
     }
   }
@@ -239,6 +248,22 @@ function canvasOf(context: unknown): EventTarget | undefined {
   ) {
     return context.canvasElement
   }
+}
+
+function runInCurrentCanvas(run: () => unknown): unknown {
+  const canvas = hookContext.tryUse()
+  const result = run()
+  if (!canvas || !(result instanceof Promise)) {
+    return result
+  }
+
+  hookContext.set(canvas, true)
+
+  return result.finally(() => {
+    if (hookContext.tryUse() === canvas) {
+      hookContext.unset()
+    }
+  })
 }
 
 async function runInCanvas(

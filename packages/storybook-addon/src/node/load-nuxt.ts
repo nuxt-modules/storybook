@@ -52,6 +52,7 @@ export async function loadNuxtViteConfig(
     )
   }
 
+  nuxt.options.ignore.push('**/*.stories.vue')
   nuxt.options.build.transpile.push(runtimeDir)
 
   nuxt.hook('modules:before', () =>
