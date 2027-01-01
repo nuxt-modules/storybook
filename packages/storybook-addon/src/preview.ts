@@ -6,19 +6,33 @@ import './runtime/endpoints/fetch'
 import { setup } from '@storybook/vue3-vite'
 import { h, resolveComponent } from 'vue'
 import type { Decorator, StoryContext } from '@storybook/vue3'
+import type { StoriesReadInfo } from '@storybook/addon-vue-csf'
 import { beginStoryEndpoints } from './runtime/endpoints/registry'
 import { beginStoryMocks } from './runtime/mocks/registry'
 import { guardNavigateTo, navigation } from './runtime/app/navigation'
-import { createStoryNuxtApp } from './runtime/app/nuxt-app'
+import { createReadNuxtApp, createStoryNuxtApp } from './runtime/app/nuxt-app'
 import { NuxtStorybookRoot } from './runtime/app/nuxt-root'
 import { beginStorySpies } from './runtime/mocks/story-spies'
 import type { NuxtParameters } from './types'
 
-setup(async (vueApp, storyContext) => {
+// readinfo comes from @storybook/addon-vue-csf
+setup(async (vueApp, storyContext, readInfo?: StoriesReadInfo) => {
   if (!storyContext?.canvasElement) {
-    throw new Error(
-      '[nuxt-storybook] Storybook did not provide a story context',
+    // no story yet which means we are listing stories
+    if (!readInfo) {
+      throw new Error(
+        '[nuxt-storybook] Storybook did not provide a story context',
+      )
+    }
+    await createReadNuxtApp(
+      vueApp,
+      nuxtParameters(readInfo),
+      // Same key as the stories of the file
+      (readInfo.parameters.fileName as string | undefined) ??
+        readInfo.fileName ??
+        '',
     )
+    return
   }
 
   await createStoryNuxtApp(
@@ -55,6 +69,8 @@ export const beforeEach = (context: StoryContext) => {
   return beginStorySpies(context.canvasElement)
 }
 
-function nuxtParameters(context: StoryContext): NuxtParameters {
-  return (context.parameters.nuxt ?? {}) as NuxtParameters
+function nuxtParameters({
+  parameters,
+}: Pick<StoryContext, 'parameters'>): NuxtParameters {
+  return (parameters.nuxt ?? {}) as NuxtParameters
 }

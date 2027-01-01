@@ -66,6 +66,8 @@ export default defineNuxtModule<ModuleOptions>({
     name: '@nuxtjs/storybook',
   },
   async setup(options, nuxt) {
+    nuxt.options.ignore.push('**/*.stories.vue')
+
     if (!options.enabled) {
       return
     }

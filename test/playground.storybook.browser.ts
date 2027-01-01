@@ -157,3 +157,52 @@ test('skips the Nuxt plugins with env.storybook set to false', async ({
   await expect(page.getByTestId('env-no-storybook')).toHaveText('skipped')
   await expect(page.locator('#error-message')).toBeEmpty()
 })
+
+// A docs page, as a story alone on its page is always known
+test('keeps the story of a Vue CSF hook after an await', async ({ page }) => {
+  await page.goto(
+    'http://localhost:6006/iframe.html?viewMode=docs&id=vuecsf-await--docs',
+  )
+
+  await expect(page.locator('#story--vuecsf-await--expression')).toHaveText(
+    'From an expression',
+  )
+  await expect(page.locator('#story--vuecsf-await--declaration')).toHaveText(
+    'From a declaration',
+  )
+  await expect(page.locator('#story--vuecsf-await--inline')).toHaveText(
+    'From the template',
+  )
+})
+
+test('keeps the story of a hook given by name after an await', async ({
+  page,
+}) => {
+  await page.goto(
+    'http://localhost:6006/iframe.html?viewMode=docs&id=nuxt-greeting-await--docs',
+  )
+
+  await expect(
+    page.locator('#story--nuxt-greeting-await--expression'),
+  ).toHaveText('From an expression')
+  await expect(
+    page.locator('#story--nuxt-greeting-await--declaration'),
+  ).toHaveText('From a declaration')
+})
+
+test('lists the stories of a Vue CSF file with its mocks', async ({ page }) => {
+  await page.goto(
+    'http://localhost:6006/iframe.html?viewMode=story&id=vuecsf-read--read',
+  )
+  await page.locator('#storybook-root').waitFor()
+  await page.locator('.sb-preparing-story').waitFor({ state: 'hidden' })
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => (globalThis as { __csfRead?: string[] }).__csfRead),
+    )
+    .toStrictEqual([
+      '/read-me mocked for the file',
+      '/read-me mocked for the file',
+    ])
+})

@@ -1,4 +1,3 @@
-import { readFile, stat } from 'node:fs/promises'
 import { genImport, genString } from 'knitwork'
 import MagicString from 'magic-string'
 import { Visitor, parseSync } from 'oxc-parser'
@@ -9,7 +8,6 @@ import type { SourceMap } from 'magic-string'
 import type { CallExpression, Expression, Program, Statement } from 'oxc-parser'
 import type { Import } from 'unimport'
 import { runtimeDir } from '../../dirs'
-import type { StorybookConfig } from '../../types.d'
 
 /** A runtime auto-import: the export `name` of `from`, used as `as`. */
 export interface MockedImport {
@@ -51,19 +49,14 @@ export interface MockCall {
   name: string
 }
 
-type ViteFinalOptions = Parameters<NonNullable<StorybookConfig['viteFinal']>>[1]
-
-type StoriesEntry = Extract<
-  NonNullable<StorybookConfig['stories']>,
-  unknown[]
->[number]
-
 export const MOCK_CALLS: Record<MockKind, string> = {
   components: 'mockComponent',
   imports: 'mockNuxtImport',
 }
 
 export const SCRIPT_FILE_RE = /\.[cm]?[jt]sx?$/
+
+export const VUE_STORY_FILE_RE = /\.stories\.vue$/
 
 export const FILE_CALLS_RUNTIME = resolve(runtimeDir, 'file-calls')
 
@@ -77,32 +70,11 @@ const ENDPOINT_CALL = 'registerEndpoint'
 // The top-level calls told the story file they are in
 const FILE_CALLS = new Set([...Object.values(MOCK_CALLS), ENDPOINT_CALL])
 
-// Storybook's default for story entries without `files`
-const DEFAULT_STORY_FILES = '**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))'
-
 const KINDS = Object.keys(MOCK_CALLS) as MockKind[]
 
-export async function readMockedNames(
-  options: ViteFinalOptions,
-): Promise<MockedNames> {
-  const files = await listStoryFiles(options)
-  const calls = await Promise.all(
-    files.map(async (file) => {
-      const code = await readFile(file, 'utf8')
-      return hasFileCall(code)
-        ? findMockCalls(code, file).map(({ kind, name }) => ({
-            file,
-            kind,
-            name,
-          }))
-        : []
-    }),
-  )
-  const components = calls.flat().filter((call) => call.kind === 'components')
-  return {
-    components: components.map(({ file, name }) => ({ file, name })),
-    imports: uniqueNames(calls.flat(), 'imports'),
-  }
+/** A string literal that can't close the `<script>` of a Vue file it is written in. */
+export function genSourceString(value: string): string {
+  return genString(value).replaceAll('<', String.raw`\u003C`)
 }
 
 export function hasFileCall(code: string): boolean {
@@ -123,29 +95,64 @@ export function injectStoryFile(
   resolveComponent?: ComponentResolver,
 ): { code: string; map: SourceMap } {
   const { program } = parseSync(file, code)
-  validateMockCalls(program, file)
   const source = new MagicString(code)
+  const edited = editStoryFile(
+    source,
+    { offset: 0, program, setup: false },
+    { file, generation, importPath, resolveComponent },
+  )
+  if (edited.fileCalls) {
+    source.prepend(FILE_CALLS_IMPORT)
+  }
+  return { code: source.toString(), map: source.generateMap({ hires: true }) }
+}
+
+export const FILE_CALLS_IMPORT = `${genImport(FILE_CALLS_RUNTIME, { name: '*', as: FILE_CALLS_NAMESPACE })}\n`
+
+/** A script of a story file. */
+export interface StoryScript {
+  /** Where the script starts in the source. */
+  offset: number
+  program: Program
+  /** Whether it is a `<script setup>`, which runs for each story. */
+  setup: boolean
+}
+
+export interface StoryFileEdit {
+  file: string
+  generation: number
+  importPath: string
+  resolveComponent?: ComponentResolver
+}
+
+/** Edits the mock calls of a script. `fileCalls`: `FILE_CALLS_IMPORT` is needed. */
+export function editStoryFile(
+  source: MagicString,
+  { offset, program, setup }: StoryScript,
+  { file, generation, importPath, resolveComponent }: StoryFileEdit,
+): { fileCalls: boolean } {
+  validateMockCalls(program, file)
   const fileCalls = findFileCalls(program.body, file)
   for (const call of fileCalls) {
-    source.appendLeft(call.callee.start, `${FILE_CALLS_NAMESPACE}.`)
+    if (setup) {
+      throw new Error(
+        `${file}: ${calleeName(call)}() is at the top level of \`<script setup>\`, which runs again for each story. Call it in a plain \`<script>\` block, where it applies to every story of the file, or in a hook of a story.`,
+      )
+    }
+    source.appendLeft(offset + call.callee.start, `${FILE_CALLS_NAMESPACE}.`)
     source.appendRight(
-      call.arguments[0]!.start,
-      `${genString(importPath)}, ${generation}, `,
+      offset + call.arguments[0]!.start,
+      `${genSourceString(importPath)}, ${generation}, `,
     )
   }
-  if (fileCalls.length > 0) {
-    source.prepend(
-      `${genImport(FILE_CALLS_RUNTIME, { name: '*', as: FILE_CALLS_NAMESPACE })}\n`,
-    )
-  }
-  for (const call of findMockCallNodes(program)) {
+  for (const call of findCalls(program, isMockCall)) {
     const [target] = call.arguments
     const name = runtimeName(call, file, resolveComponent)
     if (target && name !== undefined) {
-      source.update(target.start, target.end, genString(name))
+      source.update(offset + target.start, offset + target.end, genString(name))
     }
   }
-  return { code: source.toString(), map: source.generateMap({ hires: true }) }
+  return { fileCalls: fileCalls.length > 0 }
 }
 
 /** Finds the Nuxt component a story file names, as `@nuxt/test-utils` does. */
@@ -237,12 +244,15 @@ function findFileCalls(body: Statement[], file: string): CallExpression[] {
   return calls
 }
 
-// The mock calls of the top level and those of the story hooks
-function findMockCallNodes(program: Program): CallExpression[] {
+/** Finds the calls at any level: those of the story hooks too. */
+export function findCalls(
+  program: Program,
+  matches: (call: CallExpression) => boolean,
+): CallExpression[] {
   const calls: CallExpression[] = []
   new Visitor({
     CallExpression(node) {
-      if (isMockCall(node)) {
+      if (matches(node)) {
         calls.push(node)
       }
     },
@@ -250,13 +260,13 @@ function findMockCallNodes(program: Program): CallExpression[] {
   return calls
 }
 
-function validateMockCalls(program: Program, file: string): MockCall[] {
+export function validateMockCalls(program: Program, file: string): MockCall[] {
   const topLevel = new Set(
     program.body.flatMap(topLevelExpressions).filter(isMockCall),
   )
 
   const names = new Set<string>()
-  return findMockCallNodes(program).map((call) => {
+  return findCalls(program, isMockCall).map((call) => {
     const callee = calleeName(call)
     const kind = kindOf(callee) ?? 'imports'
     const [target, factory] = call.arguments
@@ -331,45 +341,6 @@ function warnUnknown(kind: MockKind, name: string, expected: string) {
   )
 }
 
-function uniqueNames(calls: MockCall[], kind: MockKind): string[] {
-  const names = calls.filter((call) => call.kind === kind).map((c) => c.name)
-  return [...new Set(names)]
-}
-
-async function listStoryFiles(options: ViteFinalOptions): Promise<string[]> {
-  const { resolveFiles } = await import('@nuxt/kit')
-  const { configDir } = options
-  const entries = await options.presets.apply<StoriesEntry[]>(
-    'stories',
-    [],
-    options,
-  )
-  const files = await Promise.all(
-    entries.map(async (entry) => {
-      if (typeof entry !== 'string') {
-        const directory = resolve(configDir, entry.directory)
-        return resolveFiles(directory, entry.files ?? DEFAULT_STORY_FILES)
-      }
-      // A plain directory, like `../src`, means its default story files
-      const directory = resolve(configDir, entry)
-      return (await isDirectory(directory))
-        ? resolveFiles(directory, DEFAULT_STORY_FILES)
-        : resolveFiles(configDir, entry)
-    }),
-  )
-  return files
-    .flat()
-    .filter((file) => SCRIPT_FILE_RE.test(file))
-    .map((file) => normalize(file))
-}
-
-function isDirectory(path: string): Promise<boolean> {
-  return stat(path).then(
-    (stats) => stats.isDirectory(),
-    () => false,
-  )
-}
-
 // MockNuxtImport('a')
 // Const a = mockNuxtImport('a')
 // Export const a = mockNuxtImport('a')
@@ -408,7 +379,7 @@ function unwrap(expression: Expression): Expression {
   }
 }
 
-function isFileCall(node: Expression): node is CallExpression {
+export function isFileCall(node: Expression): node is CallExpression {
   return node.type === 'CallExpression' && FILE_CALLS.has(calleeName(node))
 }
 
@@ -416,7 +387,7 @@ function isMockCall(node: Expression): node is CallExpression {
   return node.type === 'CallExpression' && kindOf(calleeName(node)) !== null
 }
 
-function calleeName(call: CallExpression): string {
+export function calleeName(call: CallExpression): string {
   return call.callee.type === 'Identifier' ? call.callee.name : ''
 }
 

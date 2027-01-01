@@ -9,7 +9,7 @@ import {
 
 const FILE = '/app/components/A.stories.ts'
 
-const IMPORT = `import { inStoryContext as ${IN_STORY_CONTEXT} } from "${SPIES_RUNTIME}";\n`
+const IMPORT = `import * as __nuxtStorybookHooks from "${SPIES_RUNTIME}";\n`
 
 function wrapped(code: string) {
   return wrapStoryHooks(code, FILE)?.code.replace(IMPORT, '')
@@ -42,6 +42,46 @@ describe(wrapStoryHooks, () => {
     ).toBe(
       `export default { loaders: [${IN_STORY_CONTEXT}(loadUser), ${IN_STORY_CONTEXT}(async () => ({}))] }`,
     )
+  })
+
+  it('keeps the context in an async function passed by name', () => {
+    expect(
+      wrapped(`export async function load({ args }) {
+  await fetchUser(args.id)
+}
+const click = async ({ canvas }) => await canvas.click()
+const sync = () => {}
+export const A = meta.story({ loaders: [load as Loader], play: click, beforeEach: sync })
+export const B = meta.story({ play: click })`),
+    ).toMatchInlineSnapshot(`
+      "export async function load({ args }) { return __nuxtStorybookHooks.inStoryContext(async () => {
+        await fetchUser(args.id)
+      })() }
+      const click = async ({ canvas }) => __nuxtStorybookHooks.inStoryContext(async () => await canvas.click())()
+      const sync = () => {}
+      export const A = meta.story({ loaders: [__nuxtStorybookHooks.inStoryContext(load as Loader)], play: __nuxtStorybookHooks.inStoryContext(click), beforeEach: __nuxtStorybookHooks.inStoryContext(sync) })
+      export const B = meta.story({ play: __nuxtStorybookHooks.inStoryContext(click) })"
+    `)
+  })
+
+  it('keeps the closing parentheses of a hook ending with a function in order', () => {
+    expect(
+      wrapped(`export const A = { play: on ? click : async () => await a() }`),
+    ).toBe(
+      `export const A = { play: ${IN_STORY_CONTEXT}(on ? click : async () => ${IN_STORY_CONTEXT}(async () => await a())()) }`,
+    )
+  })
+
+  it('keeps the context in a default export and behind a type assertion', () => {
+    expect(
+      wrapped(`export default async function load() { await a() }
+const click = <Hook>(async () => { await b() })
+export const A = { loaders: [load], play: click }`),
+    ).toMatchInlineSnapshot(`
+      "export default async function load() { return __nuxtStorybookHooks.inStoryContext(async () => { await a() })() }
+      const click = <Hook>(async () => { return __nuxtStorybookHooks.inStoryContext(async () => { await b() })() })
+      export const A = { loaders: [__nuxtStorybookHooks.inStoryContext(load)], play: __nuxtStorybookHooks.inStoryContext(click) }"
+    `)
   })
 
   it('leaves alone a destructured property named as a hook', () => {
@@ -85,6 +125,15 @@ describe(keepStoryContext, () => {
     expect(code).toContain(
       `import { executeStoryAsync as __executeAsync } from "${SPIES_RUNTIME}";`,
     )
+  })
+
+  it('leaves alone a function of the same name that the build did not add', async () => {
+    expect(
+      await keepStoryContext(
+        `other.inStoryContext(async () => { await load() })`,
+        FILE,
+      ),
+    ).toBeUndefined()
   })
 
   it('leaves alone the awaits of the other functions', async () => {

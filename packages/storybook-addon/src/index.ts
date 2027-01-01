@@ -1,5 +1,11 @@
 export * from '@storybook/vue3-vite'
 export { definePreview } from './define-preview'
+// Also adds the `Story` and `Template` types to `preview.meta()`
+export type {
+  Args as VueCsfArgs,
+  StoriesReadInfo,
+  StoryContext as VueCsfStoryContext,
+} from '@storybook/addon-vue-csf'
 export type { NuxtTypes } from './define-preview'
 export { mockComponent } from './runtime/mocks/mock-component'
 export type { MockableComponent } from './runtime/mocks/mock-component'

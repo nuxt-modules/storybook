@@ -10,24 +10,30 @@ import { loadNuxtViteConfig } from './node/load-nuxt'
 import {
   BUILT_IN_MOCKS,
   createComponentResolver,
-  readMockedNames,
   resolveMockedComponents,
   resolveMockedImports,
 } from './node/mocks/calls'
+import { readMockedNames } from './node/mocks/mocked-names'
 import { mockComponentsPlugin } from './node/plugins/mock-components'
 import { mockImportsPlugin } from './node/plugins/mock-imports'
 import { storyFilesPlugin } from './node/plugins/story-files'
 import { storyHooksPlugins } from './node/plugins/story-hooks'
+import { vueNativeCsfPlugin } from './node/plugins/vue-native-csf'
 import { readDisabledModules } from './node/module/disabled-modules'
 import { mergeViteConfig } from './node/vite-config'
 import type { StorybookConfig } from './types.d'
 
 export * from '@storybook/vue3-vite/preset'
 
-/** Extensionless, so Vite picks the built `.mjs` next to this module. */
 const PREVIEW_ENTRY = normalize(
   fileURLToPath(new URL('preview', import.meta.url)),
 )
+
+export const addons: string[] = [
+  normalize(
+    fileURLToPath(import.meta.resolve('@storybook/addon-vue-csf/preset')),
+  ),
+]
 
 export const core: PresetProperty<'core'> = async (config, options) => {
   const framework = await options.presets.apply('framework')
@@ -82,12 +88,14 @@ export const viteFinal: StorybookConfig['viteFinal'] = async (
     names.components,
     resolveComponent,
   )
+  const hooks = await storyHooks(options)
   return mergeConfig(finalViteConfig, {
     plugins: [
       // Story files plugin to handle story-specific logic and hooks.
       storyFilesPlugin(resolveComponent),
+      vueNativeCsfPlugin(resolveComponent, hooks),
       // Story hooks plugin to handle story-specific hooks.
-      ...storyHooksPlugins(await storyHooks(options)),
+      ...storyHooksPlugins(hooks),
       // Mock imports plugin to handle mocked imports.
       mockImportsPlugin(mockedImports, mockedComponents),
       // Mock components plugin to handle mocked components.

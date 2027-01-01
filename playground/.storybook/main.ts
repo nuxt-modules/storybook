@@ -9,7 +9,7 @@ export default defineMain({
   },
   stories: [
     '../components/**/*.mdx',
-    '../components/**/*.stories.@(js|jsx|ts|tsx|mdx)',
+    '../components/**/*.stories.@(js|jsx|ts|tsx|mdx|vue)',
   ],
   viteFinal: (config) => {
     // For debugging purposes

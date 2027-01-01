@@ -9,8 +9,9 @@ import type { App, InjectionKey } from 'vue'
 import { runtimeConfig } from 'virtual:nuxt-storybook/options'
 import plugins from '#build/plugins'
 import '#build/css'
-import { applyStoryMocks } from '../mocks/registry'
-import { blockRouterNavigation } from './navigation'
+import { applyStoryMocks, beginStoryMocks } from '../mocks/registry'
+import { beginStorySpies } from '../mocks/story-spies'
+import { blockRouterNavigation, guardNavigateTo } from './navigation'
 import { DEFAULT_RUNTIME_CONFIG } from './runtime-config'
 import {
   bootStory,
@@ -77,6 +78,40 @@ export function createStoryNuxtApp(
   return booted
 }
 
+export async function createReadNuxtApp(
+  vueApp: App,
+  parameters: NuxtParameters,
+  importPath: string,
+): Promise<NuxtApp> {
+  const canvasElement = document.createElement('div')
+  const story: StoryApp = {
+    appId: getAppId(canvasElement),
+    canvasElement,
+    importPath,
+    parameters: { ...parameters, navigation: false },
+    storyId: '',
+  }
+  const booted = bootstrapping.then(() =>
+    bootStory(async () => {
+      // No loader runs for it: it gets the mocks and the spies of its file here
+      await beginStoryMocks(canvasElement, importPath, {
+        navigateTo: guardNavigateTo,
+      })
+      const endSpies = beginStorySpies(canvasElement, { hidden: true })
+
+      vueApp.onUnmount(endSpies)
+      try {
+        return await bootstrapNuxtApp(vueApp, story, { mount: false })
+      } catch (error) {
+        endSpies()
+        throw error
+      }
+    }),
+  )
+  bootstrapping = booted.catch(() => undefined)
+  return booted
+}
+
 export function storyOf(nuxt: NuxtApp | undefined): StoryApp | undefined {
   return nuxt && storyApps.get(nuxt)
 }
@@ -100,6 +135,7 @@ let bootstrapping: Promise<unknown> = Promise.resolve()
 async function bootstrapNuxtApp(
   vueApp: App,
   story: StoryApp,
+  { mount = true } = {},
 ): Promise<NuxtApp> {
   const { appId, parameters } = story
 
@@ -113,6 +149,32 @@ async function bootstrapNuxtApp(
   claimDefaultContext(nuxt)
   storyApps.set(nuxt, story)
   trackStoryApp(nuxt, story.canvasElement)
+  if (!mount) {
+    // The addon unmounts it once the stories are listed
+    vueApp.onUnmount(() => disposeStoryNuxtApp(nuxt))
+  }
+  try {
+    await startNuxtApp(vueApp, nuxt, story)
+  } catch (error) {
+    if (!mount) {
+      // Never mounted, so never unmounted
+      disposeStoryNuxtApp(nuxt)
+    }
+    throw error
+  }
+  if (mount) {
+    mountStory(story, nuxt)
+  }
+
+  return nuxt
+}
+
+async function startNuxtApp(
+  vueApp: App,
+  nuxt: NuxtApp,
+  story: StoryApp,
+): Promise<void> {
+  const { parameters } = story
   await applyStoryMocks(nuxt, story.canvasElement)
 
   vueApp.provide(STORY_APP, story)
@@ -137,9 +199,6 @@ async function bootstrapNuxtApp(
     )
   }
   await nuxt.hooks.callHook('app:beforeMount', nuxt.vueApp)
-  mountStory(story, nuxt)
-
-  return nuxt
 }
 
 function createStoryPayload(parameters: NuxtParameters): Payload {
