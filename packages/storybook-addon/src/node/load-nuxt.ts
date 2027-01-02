@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { resolve } from 'pathe'
 import type {
   Component,
@@ -15,6 +16,7 @@ interface LoadedNuxt {
   /** The runtime auto-imports, modules' included. */
   imports: Import[]
   nuxt: Nuxt
+  publicDirs: { from: string; to: string }[]
   serverComponentRuntime: string
   unimport: Unimport
   viteConfig: ViteConfig
@@ -76,6 +78,13 @@ export async function loadNuxtViteConfig(
     unimport = context
   })
 
+  let nitroOptions:
+    | { publicAssets?: { baseURL?: string; dir?: string }[] }
+    | undefined
+  nuxt.hook('nitro:init', (nitro) => {
+    nitroOptions = nitro.options
+  })
+
   let components: Component[] = []
   nuxt.hook('components:extend', (registered) => {
     components = registered
@@ -104,11 +113,22 @@ export async function loadNuxtViteConfig(
     throw new Error('[nuxt-storybook] Nuxt did not set up its auto-imports')
   }
 
+  const clientDir = resolve(nuxt.options.buildDir, 'dist/client')
+  const publicDirs = (nitroOptions?.publicAssets ?? []).flatMap(
+    ({ baseURL, dir }) =>
+      dir &&
+      dir !== clientDir &&
+      !dir.startsWith(`${clientDir}/`) &&
+      existsSync(dir)
+        ? [{ from: dir, to: baseURL || '/' }]
+        : [],
+  )
   const viteConfig = await captureClientViteConfig(nuxt, buildNuxt)
   return {
     components,
     imports: await unimport.getImports(),
     nuxt,
+    publicDirs,
     serverComponentRuntime: resolve(
       nuxt.options.appDir,
       '../components/runtime/server-component',

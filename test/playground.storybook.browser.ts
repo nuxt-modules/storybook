@@ -17,6 +17,12 @@ test('no errors', async ({ page }) => {
   await expect(page.locator('#error-message')).toBeEmpty({ timeout: 1 })
 })
 
+test('serves the Nuxt public dir', async ({ request }) => {
+  const response = await request.get('http://localhost:6006/robots.txt')
+
+  expect(response.ok()).toBe(true)
+})
+
 test('renders the docs example', async ({ page }) => {
   await page.goto(
     'http://localhost:6006/iframe.html?viewMode=docs&id=example-nuxtwelcome--docs',
