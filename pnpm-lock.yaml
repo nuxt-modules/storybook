@@ -345,8 +345,8 @@ importers:
         specifier: 2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46(typescript@6.0.3))
       chromatic:
-        specifier: 18.15.6
-        version: 18.15.6
+        specifier: 19.0.3
+        version: 19.0.3
       h3:
         specifier: 2.1.1
         version: 2.1.1(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.2)
@@ -5198,6 +5198,22 @@ packages:
 
   chromatic@18.15.6:
     resolution: {integrity: sha512-NK4AmtaT9G/LTtE3AKOZkYKQ2et655SruNStz+ZwMTbEhXm9D80G82Q5kbVFH+K9hicpYgkX0YK+ebjos40jhw==}
+    engines: {node: '>=22.0.0'}
+    hasBin: true
+    peerDependencies:
+      '@chromatic-com/cypress': ^0.*.* || ^1.0.0
+      '@chromatic-com/playwright': ^0.*.* || ^1.0.0
+      '@chromatic-com/vitest': ^0.*.* || ^1.0.0
+    peerDependenciesMeta:
+      '@chromatic-com/cypress':
+        optional: true
+      '@chromatic-com/playwright':
+        optional: true
+      '@chromatic-com/vitest':
+        optional: true
+
+  chromatic@19.0.3:
+    resolution: {integrity: sha512-PgMMOw6+FG4QVIF6XJ4Wz02SVOJa+su+e0nGlu7Ue0CFuE2GZHchqN1IsKjcpaOgReozVj/kcfN9RV7GlNopdQ==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -16285,6 +16301,10 @@ snapshots:
   chownr@3.0.0: {}
 
   chromatic@18.15.6:
+    dependencies:
+      semver: 7.8.6
+
+  chromatic@19.0.3:
     dependencies:
       semver: 7.8.6
 
