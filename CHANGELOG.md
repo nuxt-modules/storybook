@@ -1,5 +1,15 @@
 # Changelog
 
+## [11.0.4](https://github.com/nuxt-modules/storybook/compare/v11.0.3...v11.0.4) (2027-01-02)
+
+
+### 🏡 Chore
+
+* **deps:** pin dependency @types/semver to 7.8.0 ([#1240](https://github.com/nuxt-modules/storybook/issues/1240)) ([30ae23c](https://github.com/nuxt-modules/storybook/commit/30ae23c7e9a2c23439cdda8d3839fc3e0406bdf6))
+* **deps:** update chromaui/action action to v19 ([#1244](https://github.com/nuxt-modules/storybook/issues/1244)) ([a90a14d](https://github.com/nuxt-modules/storybook/commit/a90a14d174d34d74a96622f7584dac68b017402b))
+* **deps:** update dependency chromatic to v19 ([#1245](https://github.com/nuxt-modules/storybook/issues/1245)) ([02c1c4e](https://github.com/nuxt-modules/storybook/commit/02c1c4eeca2d09ef58da6280399647b6ca17eb22))
+* **deps:** update storybook packages ([#1243](https://github.com/nuxt-modules/storybook/issues/1243)) ([8a8fcde](https://github.com/nuxt-modules/storybook/commit/8a8fcde4913993d3837f73dfca73cb92df87c864))
+
 ## [11.0.3](https://github.com/nuxt-modules/storybook/compare/v11.0.2...v11.0.3) (2026-12-21)
 
 
